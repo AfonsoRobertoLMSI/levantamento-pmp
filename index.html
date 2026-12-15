@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Levantamento de Equipamentos — PMP</title>
+  <style>
+    :root {
+      --bg: #f3f5f9;
+      --surface: #ffffff;
+      --primary: #1f4e79;
+      --primary-dark: #163958;
+      --red: #d92d20;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --green-border: #22c55e;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+    }
+
+    /* ================= ECRÃ DE ENTRADA (SEM PIN) ================= */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, #163958 0%, #1f4e79 55%, #2b6cb0 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+      overflow-y: auto;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 26px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .login-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .login-badge {
+      display: inline-block;
+      background: #e8f1fa;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .token-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .token-pill.ok {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #166534;
+    }
+
+    .token-pill.warn {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+
+    .login-card h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      color: var(--text);
+    }
+
+    .login-card p {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-lbl {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .input-ctrl,
+    .select-ctrl,
+    .textarea-ctrl {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input-ctrl:focus,
+    .select-ctrl:focus,
+    .textarea-ctrl:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(31, 78, 121, 0.14);
+    }
+
+    .cloud-inst-box {
+      margin-top: 8px;
+      display: none;
+    }
+
+    .cloud-inst-lbl {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    /* ================= LAYOUT PRINCIPAL ================= */
+    .app-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--primary);
+      color: #fff;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .topbar-left {
+      min-width: 0;
+    }
+
+    .topbar-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-sub {
+      font-size: 12px;
+      opacity: 0.9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .icon-btn:active {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .sync-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+    }
+
+    .sync-banner.synced {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #166534;
+    }
+
+    .sync-banner.pending {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+
+    .sync-banner.error {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    .view {
+      display: none;
+      padding: 14px;
+      flex: 1;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    #viewHome {
+      padding-bottom: 106px;
+    }
+
+    /* ================= BOTÕES ================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.08s, opacity 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-danger-outline {
+      background: #fff;
+      color: var(--red);
+      border: 1.5px solid #fecaca;
+    }
+
+    /* ================= BARRA FIXA INFERIOR: NOVO EQUIPAMENTO ================= */
+    .bottom-cta-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 120;
+      background: rgba(243, 245, 249, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-novo-equip {
+      width: 100%;
+      max-width: 652px;
+      min-height: 58px;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.28);
+      transition: transform 0.08s, background 0.15s;
+    }
+
+    .btn-novo-equip:active {
+      transform: scale(0.985);
+      background: #15803d;
+    }
+
+    /* ================= PÁGINA INICIAL ================= */
+    .list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .list-count {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .search-mini {
+      width: 100%;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      background: #fff;
+    }
+
+    .equip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .equip-card {
+      display: grid;
+      grid-template-columns: 62px minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 0.9fr);
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 2.5px solid var(--green-border);
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: background 0.12s, transform 0.08s;
+    }
+
+    .equip-card:active {
+      background: var(--green-soft);
+      transform: scale(0.99);
+    }
+
+    .equip-card.pending-sync {
+      border-color: #f59e0b;
+    }
+
+    .equip-thumb {
+      width: 62px;
+      height: 62px;
+      border-radius: 10px;
+      background: #eef2f7;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .equip-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .equip-col {
+      min-width: 0;
+    }
+
+    .equip-col-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--green);
+      margin-bottom: 2px;
+    }
+
+    .equip-col-val {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      word-break: break-word;
+    }
+
+    .equip-col-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1.5px dashed #cbd5e1;
+      border-radius: var(--radius);
+      padding: 36px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* ================= WIZARD (PASSOS NOVO EQUIPAMENTO) ================= */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .stepper {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .step-bar {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      transition: background 0.2s;
+    }
+
+    .step-bar.done {
+      background: var(--green);
+    }
+
+    .step-bar.current {
+      background: var(--primary);
+    }
+
+    .wiz-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--primary);
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .wiz-title {
+      margin: 0 0 6px;
+      font-size: 21px;
+    }
+
+    .wiz-desc {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .photo-preview-box {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 300px;
+      border-radius: 14px;
+      border: 2px dashed #cbd5e1;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 14px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      position: relative;
+    }
+
+    .photo-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #0f172a;
+    }
+
+    .wiz-btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wiz-nav {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .wiz-nav .btn {
+      flex: 1;
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip:active {
+      background: #e2e8f0;
+    }
+
+    .suggestions-list {
+      margin-top: 8px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      max-height: 200px;
+      overflow-y: auto;
+      background: #fff;
+      display: none;
+    }
+
+    .suggestions-list.open {
+      display: block;
+    }
+
+    .suggestion-item {
+      padding: 11px 14px;
+      font-size: 15px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+    }
+
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .suggestion-item:active,
+    .suggestion-item:hover {
+      background: #eff6ff;
+    }
+
+    /* ================= FICHA DO EQUIPAMENTO ================= */
+    .photos-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .photo-slot {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #f8fafc;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .photo-slot-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary);
+      text-align: center;
+    }
+
+    .photo-slot-img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      background: #e2e8f0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .photo-slot-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-slot-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .section-divider {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      margin: 16px 0 10px;
+      padding-top: 12px;
+      border-top: 1.5px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-mini-chapa {
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: var(--primary);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .detail-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .detail-actions-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .detail-actions-row .btn {
+      flex: 1;
+    }
+
+    /* ================= MODAL DE ZOOM FOTO ================= */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.94);
+      z-index: 2000;
+      display: none;
+      flex-direction: column;
+      padding: 14px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .lightbox-body {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+    }
+
+    .lightbox-body img {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 10px;
+    }
+
+    .footer-tools {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .footer-tools .btn {
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 420px) {
+      .equip-card {
+        grid-template-columns: 54px minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 0.9fr);
+        gap: 8px;
+        padding: 8px;
+      }
+      .equip-thumb {
+        width: 54px;
+        height: 54px;
+      }
+      .equip-col-val {
+        font-size: 12.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== ECRÃ DE ENTRADA (SEM PIN) ==================== -->
+  <div class="overlay" id="loginOverlay">
+    <div class="login-card">
+      <div class="login-top-row">
+        <span class="login-badge">Levantamento PMP</span>
+        <button type="button" id="tokenStatusPill" class="token-pill warn" onclick="promptManualToken()">🔑 Sem Token</button>
+      </div>
+
+      <h1>Iniciar Levantamento</h1>
+      <p>Seleciona o técnico e indica a instalação. Dois colegas na mesma instalação sincronizam automaticamente no GitHub.</p>
+
+      <div class="field-group">
+        <label class="field-lbl" for="techSelect">Técnico</label>
+        <select id="techSelect" class="select-ctrl">
+          <option value="">-- Seleciona o Técnico --</option>
+          <option value="Bernardo Nunes">Bernardo Nunes</option>
+          <option value="Bernardo Vieira">Bernardo Vieira</option>
+          <option value="João Simões">João Simões</option>
+          <option value="Valter Palma">Valter Palma</option>
+          <option value="Afonso Roberto">Afonso Roberto</option>
+          <option value="António Rato">António Rato</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label class="field-lbl" for="edificioLoginInput">Nome da Instalação</label>
+        <input type="text" id="edificioLoginInput" class="input-ctrl" placeholder="Ex: Edifício Sede / Loja..." onkeydown="if(event.key==='Enter'){event.preventDefault(); enterApp();}" />
+        <div id="cloudInstBox" class="cloud-inst-box">
+          <div class="cloud-inst-lbl">Instalações já ativas (toca para juntar-te):</div>
+          <div id="cloudInstChips" class="chips-wrap" style="margin-top:0;"></div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-block" onclick="enterApp()">Entrar no Levantamento</button>
+    </div>
+  </div>
+
+  <!-- ==================== APLICAÇÃO PRINCIPAL ==================== -->
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title" id="topbarInst">Levantamento PMP</div>
+        <div class="topbar-sub" id="topbarMeta">Técnico: —</div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" onclick="syncWithGitHub(true)" title="Sincronizar com GitHub agora">🔄 Sync</button>
+        <button type="button" class="icon-btn" onclick="openLogin()">👤 Trocar</button>
+      </div>
+    </header>
+
+    <!-- ========== VISTA 1: PÁGINA INICIAL ========== -->
+    <main id="viewHome" class="view active">
+      <div id="syncBanner" class="sync-banner">
+        <span id="syncStatusText">⚪ Modo local (abre pelo link com #token=...)</span>
+      </div>
+
+      <div class="footer-tools">
+        <button type="button" class="btn btn-outline" onclick="exportJson()">📤 Exportar JSON</button>
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('importJsonInput').click()">📥 Importar JSON</button>
+        <input type="file" id="importJsonInput" accept=".json" style="display:none" onchange="importJson(event)" />
+      </div>
+
+      <div class="list-header">
+        <span class="list-count" id="equipCountLbl">0 equipamentos registados</span>
+      </div>
+
+      <input type="text" id="homeSearchInput" class="search-mini" placeholder="Procurar por nome, localização, tipo ou técnico..." oninput="renderHomeList()" style="display:none;" />
+
+      <div id="equipList" class="equip-list"></div>
+    </main>
+
+    <!-- ========== VISTA 2: WIZARD NOVO EQUIPAMENTO ========== -->
+    <section id="viewWizard" class="view">
+      <div class="card">
+        <div class="stepper" id="wizardStepper">
+          <div class="step-bar"></div>
+          <div class="step-bar"></div>
+          <div class="step-bar"></div>
+          <div class="step-bar"></div>
+          <div class="step-bar"></div>
+        </div>
+
+        <div class="wiz-kicker" id="wizKicker">Passo 1 de 5</div>
+        <h2 class="wiz-title" id="wizTitle">1.ª Foto — Enquadrar</h2>
+        <p class="wiz-desc" id="wizDesc">Tira uma fotografia geral para enquadrar o equipamento no espaço.</p>
+
+        <!-- Passos 1, 2 e 3: Fotos -->
+        <div id="wizPhotoArea">
+          <div class="photo-preview-box" id="wizPhotoPreview">
+            <span>Sem fotografia capturada</span>
+          </div>
+
+          <div class="wiz-btn-stack">
+            <button type="button" class="btn btn-primary btn-block" id="btnWizCamera" onclick="triggerWizardPhoto(true)">📷 Tirar Fotografia</button>
+            <button type="button" class="btn btn-outline btn-block" onclick="triggerWizardPhoto(false)">🖼️ Escolher da Galeria</button>
+          </div>
+        </div>
+
+        <!-- Passo 4: Localização -->
+        <div id="wizLocArea" style="display:none;">
+          <label class="field-lbl" for="wizLocInput">Localização</label>
+          <input type="text" id="wizLocInput" class="input-ctrl" placeholder="Ex: Cobertura, Piso -1, Sala Técnica..." onkeydown="if(event.key==='Enter'){event.preventDefault(); wizardNext();}" />
+          <div id="locChips" class="chips-wrap"></div>
+        </div>
+
+        <!-- Passo 5: Tipo -->
+        <div id="wizTipoArea" style="display:none;">
+          <label class="field-lbl" for="wizTipoInput">Tipo de Equipamento</label>
+          <input type="text" id="wizTipoInput" class="input-ctrl" placeholder="Escreve o tipo de equipamento..." oninput="renderTipoSuggestions('wizTipoInput', 'wizTipoSuggestions')" onkeydown="if(event.key==='Enter'){event.preventDefault(); wizardNext();}" />
+          <div id="wizTipoSuggestions" class="suggestions-list"></div>
+          <div id="tipoChips" class="chips-wrap"></div>
+        </div>
+
+        <div class="wiz-nav">
+          <button type="button" class="btn btn-outline" id="btnWizPrev" onclick="wizardPrev()">Cancelar</button>
+          <button type="button" class="btn btn-green" id="btnWizNext" onclick="wizardNext()">Seguinte →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== VISTA 3: FICHA DO EQUIPAMENTO ========== -->
+    <section id="viewDetail" class="view">
+      <div class="card">
+        <div class="wiz-kicker" id="detailKicker">Ficha do Equipamento</div>
+        <h2 class="wiz-title" id="detailHeading">Confirmar e Completar Dados</h2>
+
+        <!-- 3 Fotos -->
+        <div class="photos-grid-3">
+          <div class="photo-slot">
+            <div class="photo-slot-title">1. Enquadrar</div>
+            <div class="photo-slot-img" id="slotImg1" onclick="openLightbox('foto1', '1.ª Foto — Enquadrar')">Sem foto</div>
+            <button type="button" class="photo-slot-btn" onclick="retakeDetailPhoto('foto1')">📷 Alterar</button>
+          </div>
+          <div class="photo-slot">
+            <div class="photo-slot-title">2. Equipamento</div>
+            <div class="photo-slot-img" id="slotImg2" onclick="openLightbox('foto2', '2.ª Foto — Equipamento')">Sem foto</div>
+            <button type="button" class="photo-slot-btn" onclick="retakeDetailPhoto('foto2')">📷 Alterar</button>
+          </div>
+          <div class="photo-slot">
+            <div class="photo-slot-title">3. Chapa</div>
+            <div class="photo-slot-img" id="slotImg3" onclick="openLightbox('foto3', '3.ª Foto — Chapa')">Sem foto</div>
+            <button type="button" class="photo-slot-btn" onclick="retakeDetailPhoto('foto3')">📷 Alterar</button>
+          </div>
+        </div>
+
+        <div class="section-divider">
+          <span>Identificação Base</span>
+        </div>
+
+        <div class="field-group">
+          <label class="field-lbl" for="detNome">Nome / Designação</label>
+          <input type="text" id="detNome" class="input-ctrl" placeholder="Ex: UTA 01, Chiller 01..." />
+        </div>
+
+        <div class="field-group">
+          <label class="field-lbl" for="detLocalizacao">Localização</label>
+          <input type="text" id="detLocalizacao" class="input-ctrl" placeholder="Localização do equipamento" />
+          <div id="detLocChips" class="chips-wrap"></div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-lbl" for="detTipo">Tipo</label>
+          <input type="text" id="detTipo" class="input-ctrl" placeholder="Tipo de equipamento" oninput="renderTipoSuggestions('detTipo', 'detTipoSuggestions')" />
+          <div id="detTipoSuggestions" class="suggestions-list"></div>
+        </div>
+
+        <div class="section-divider">
+          <span>Dados da Chapa</span>
+          <button type="button" class="btn-mini-chapa" id="btnVerChapa" onclick="openLightbox('foto3', '3.ª Foto — Chapa')">🔍 Ver Foto da Chapa</button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-lbl" for="detMarca">Marca</label>
+          <input type="text" id="detMarca" class="input-ctrl" placeholder="Ex: Daikin, Mitsubishi, Carrier..." />
+        </div>
+
+        <div class="field-group">
+          <label class="field-lbl" for="detModelo">Modelo</label>
+          <input type="text" id="detModelo" class="input-ctrl" placeholder="Ex: RXYQ14T..." />
+        </div>
+
+        <div class="field-group">
+          <label class="field-lbl" for="detNumSerie">Nº de Série</label>
+          <input type="text" id="detNumSerie" class="input-ctrl" placeholder="Nº de série da chapa" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-lbl" for="detObs">Observações (opcional)</label>
+          <textarea id="detObs" class="textarea-ctrl" rows="2" placeholder="Notas adicionais (potência, gás, estado...)"></textarea>
+        </div>
+
+        <div class="detail-actions">
+          <button type="button" class="btn btn-green btn-block" onclick="acceptEquipment()">✅ Aceitar e Guardar</button>
+          <div class="detail-actions-row">
+            <button type="button" class="btn btn-outline" onclick="cancelDetail()">← Cancelar</button>
+            <button type="button" class="btn btn-danger-outline" id="btnDeleteEquip" style="display:none;" onclick="deleteCurrentEquipment()">🗑️ Eliminar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTÃO FIXO EM BAIXO (SÓ VISÍVEL NA PÁGINA INICIAL) -->
+  <div class="bottom-cta-bar" id="bottomCtaBar">
+    <button type="button" class="btn-novo-equip" onclick="startNewEquipmentFlow()">
+      <span>📷 + Novo Equipamento</span>
+    </button>
+  </div>
+
+  <!-- Inputs escondidos de câmara / galeria -->
+  <input type="file" id="hiddenCamInput" accept="image/*" capture="environment" style="display:none" onchange="handleImageSelected(event)" />
+  <input type="file" id="hiddenGalInput" accept="image/*" style="display:none" onchange="handleImageSelected(event)" />
+
+  <!-- Modal de ampliação de foto -->
+  <div class="lightbox" id="lightboxModal" onclick="closeLightbox()">
+    <div class="lightbox-top" onclick="event.stopPropagation()">
+      <strong id="lightboxTitle">Fotografia</strong>
+      <button type="button" class="icon-btn" onclick="closeLightbox()">✕ Fechar</button>
+    </div>
+    <div class="lightbox-body" onclick="event.stopPropagation()">
+      <img id="lightboxImg" src="" alt="Fotografia ampliada" />
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURAÇÃO DO REPOSITÓRIO GITHUB (NUNCA COLAR O TOKEN AQUI!)
+    // O token entra automaticamente pelo link:
+    //   https://afonsorobertolmsi.github.io/visitas-tecnicas/pmp.html#token=SEU_TOKEN
+    // =========================================================================
+    const GH_OWNER  = 'AfonsoRobertoLMSI';
+    const GH_REPO   = 'visitas-tecnicas';
+    const GH_BRANCH = 'main';
+    const GH_FOLDER = 'pmp_dados';
+
+    // =========================================================================
+    // 2. LISTA FUTURA DE TIPOS DE EQUIPAMENTO (PMP)
+    // Por agora fica vazia para escrita livre. Quando tiverem a lista oficial,
+    // basta colar os tipos aqui dentro, por exemplo:
+    // const LISTA_TIPOS_PMP = ['UTA', 'Chiller', 'Bomba de Calor', 'VRV'];
+    // =========================================================================
+    const LISTA_TIPOS_PMP = [];
+
+    const STORAGE_KEY_TECH  = 'lmsi_pmp_tech_name';
+    const STORAGE_KEY_EDIF  = 'lmsi_pmp_edificio';
+    const STORAGE_KEY_TOKEN = 'lmsi_pmp_gh_token';
+    const DB_NAME = 'lmsi_pmp_gh_db_v1';
+    const STORE_EQUIPS = 'equips';
+    const SYNC_INTERVAL_MS = 10000;
+
+    let db = null;
+    let ghToken = '';
+    let currentTech = '';
+    let currentEdificio = '';
+    let currentInstSlug = '';
+    let equipamentos = [];
+
+    let draft = null;
+    let wizardStep = 1;
+    let isEditingExisting = false;
+    let pendingPhotoTarget = null;
+    let syncTimer = null;
+    let isSyncing = false;
+
+    // ================= LEITURA DO TOKEN NO LINK (#token=...) =================
+    function extractTokenFromUrl() {
+      let found = '';
+
+      // 1. Preferencial: hash fragment (#token=... ou #t=...) — nunca vai nos logs do servidor
+      if (window.location.hash) {
+        const hashClean = window.location.hash.replace(/^#/, '');
+        const hashParams = new URLSearchParams(hashClean);
+        found = (hashParams.get('token') || hashParams.get('t') || '').trim();
+        if (!found && /^(ghp_|github_pat_)/.test(hashClean)) {
+          found = hashClean.trim();
+        }
+      }
+
+      // 2. Fallback caso alguém escreva ?token=... em vez de #token=...
+      if (!found && window.location.search) {
+        const qParams = new URLSearchParams(window.location.search);
+        found = (qParams.get('token') || qParams.get('t') || '').trim();
+      }
+
+      if (found) {
+        localStorage.setItem(STORAGE_KEY_TOKEN, found);
+        // Remove imediatamente o token da barra de endereços
+        const cleanUrl = window.location.origin + window.location.pathname;
+        window.history.replaceState(null, '', cleanUrl);
+      }
+
+      ghToken = (localStorage.getItem(STORAGE_KEY_TOKEN) || '').trim();
+      updateTokenPill();
+    }
+
+    function updateTokenPill() {
+      const pill = document.getElementById('tokenStatusPill');
+      if (!pill) return;
+      if (ghToken) {
+        pill.className = 'token-pill ok';
+        pill.textContent = '🟢 GitHub Ligado';
+      } else {
+        pill.className = 'token-pill warn';
+        pill.textContent = '🔑 Sem Token';
+      }
+    }
+
+    function promptManualToken() {
+      const msg = ghToken
+        ? 'GitHub já está ligado neste telemóvel.\nCola um novo token para substituir, ou deixa vazio e carrega em OK para remover:'
+        : 'Abre o site pelo link com #token=... ou cola aqui o Token do GitHub (guardado só neste telemóvel):';
+      const val = prompt(msg, '');
+      if (val === null) return;
+      const trimmed = val.trim();
+      if (!trimmed) {
+        localStorage.removeItem(STORAGE_KEY_TOKEN);
+        ghToken = '';
+      } else {
+        localStorage.setItem(STORAGE_KEY_TOKEN, trimmed);
+        ghToken = trimmed;
+      }
+      updateTokenPill();
+      loadAvailableInstallationsForLogin();
+    }
+
+    // ================= INDEXEDDB (ARMAZENAMENTO LOCAL SEM LIMITE DE 5MB) =================
+    function openLocalDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const idb = e.target.result;
+          if (!idb.objectStoreNames.contains(STORE_EQUIPS)) {
+            const store = idb.createObjectStore(STORE_EQUIPS, { keyPath: 'id' });
+            store.createIndex('instSlug', 'instSlug', { unique: false });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function idbPut(record) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_EQUIPS, 'readwrite');
+        tx.objectStore(STORE_EQUIPS).put(record);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function idbDelete(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_EQUIPS, 'readwrite');
+        tx.objectStore(STORE_EQUIPS).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function idbGetByInst(instSlug) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_EQUIPS, 'readonly');
+        const idx = tx.objectStore(STORE_EQUIPS).index('instSlug');
+        const req = idx.getAll(instSlug);
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function idbGetAllInstallations() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_EQUIPS, 'readonly');
+        const req = tx.objectStore(STORE_EQUIPS).getAll();
+        req.onsuccess = () => {
+          const map = new Map();
+          (req.result || []).forEach(r => {
+            if (!r.pendingDelete && r.instSlug && r.edificio) {
+              map.set(r.instSlug, r.edificio);
+            }
+          });
+          resolve([...map.values()]);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    // ================= INICIALIZAÇÃO =================
+    document.addEventListener('DOMContentLoaded', async () => {
+      extractTokenFromUrl();
+      db = await openLocalDB();
+
+      const savedTech = localStorage.getItem(STORAGE_KEY_TECH) || '';
+      const savedEdif = localStorage.getItem(STORAGE_KEY_EDIF) || '';
+      if (savedTech) document.getElementById('techSelect').value = savedTech;
+      if (savedEdif) document.getElementById('edificioLoginInput').value = savedEdif;
+
+      await loadAvailableInstallationsForLogin();
+
+      window.addEventListener('online', () => {
+        if (currentInstSlug) syncWithGitHub(false);
+      });
+      window.addEventListener('focus', () => {
+        if (currentInstSlug) syncWithGitHub(false);
+      });
+    });
+
+    async function loadAvailableInstallationsForLogin() {
+      const slugToName = new Map();
+
+      try {
+        const localNames = await idbGetAllInstallations();
+        localNames.forEach(n => slugToName.set(slugify(n), n));
+      } catch (_) {}
+
+      if (ghToken && navigator.onLine) {
+        try {
+          const res = await ghFetchContents(GH_FOLDER);
+          if (res.ok) {
+            const entries = await res.json();
+            if (Array.isArray(entries)) {
+              const dirs = entries.filter(x => x.type === 'dir');
+              await Promise.all(dirs.map(async (dir) => {
+                if (slugToName.has(dir.name)) return;
+                try {
+                  const meta = await ghReadJsonFile(`${GH_FOLDER}/${dir.name}/_meta.json`);
+                  if (meta && meta.data && meta.data.name) {
+                    slugToName.set(dir.name, meta.data.name);
+                  } else {
+                    slugToName.set(dir.name, dir.name.replace(/_/g, ' '));
+                  }
+                } catch (_) {
+                  slugToName.set(dir.name, dir.name.replace(/_/g, ' '));
+                }
+              }));
+            }
+          }
+        } catch (_) {}
+      }
+
+      const list = [...slugToName.values()].slice(0, 14);
+      const box = document.getElementById('cloudInstBox');
+      const chips = document.getElementById('cloudInstChips');
+      if (list.length === 0) {
+        box.style.display = 'none';
+        return;
+      }
+      box.style.display = 'block';
+      chips.innerHTML = list.map(name =>
+        `<button type="button" class="chip" onclick="selectLoginInst('${escapeJs(name)}')">🏢 ${escapeHtml(name)}</button>`
+      ).join('');
+    }
+
+    function selectLoginInst(name) {
+      document.getElementById('edificioLoginInput').value = name;
+    }
+
+    // ================= ENTRADA / TROCAR TÉCNICO OU INSTALAÇÃO =================
+    async function enterApp() {
+      const tech = (document.getElementById('techSelect').value || '').trim();
+      const edif = (document.getElementById('edificioLoginInput').value || '').trim();
+
+      if (!tech) {
+        alert('Seleciona o teu nome na lista de técnicos.');
+        return;
+      }
+      if (!edif) {
+        alert('Escreve (ou escolhe) o nome da instalação.');
+        document.getElementById('edificioLoginInput').focus();
+        return;
+      }
+
+      currentTech = tech;
+      currentEdificio = edif;
+      currentInstSlug = slugify(edif);
+
+      localStorage.setItem(STORAGE_KEY_TECH, currentTech);
+      localStorage.setItem(STORAGE_KEY_EDIF, currentEdificio);
+
+      document.getElementById('loginOverlay').style.display = 'none';
+      updateTopbar();
+
+      await refreshLocalEquipamentos();
+      showView('viewHome');
+      startAutoSync();
+    }
+
+    async function openLogin() {
+      stopAutoSync();
+      document.getElementById('techSelect').value = currentTech;
+      document.getElementById('edificioLoginInput').value = currentEdificio;
+      document.getElementById('loginOverlay').style.display = 'flex';
+      updateTokenPill();
+      await loadAvailableInstallationsForLogin();
+    }
+
+    function updateTopbar() {
+      document.getElementById('topbarInst').textContent = currentEdificio || 'Levantamento PMP';
+      document.getElementById('topbarMeta').textContent = `Técnico: ${currentTech || '—'}`;
+    }
+
+    async function refreshLocalEquipamentos() {
+      const all = await idbGetByInst(currentInstSlug);
+      equipamentos = all
+        .filter(e => !e.pendingDelete)
+        .sort((a, b) => String(b.criadoEm || '').localeCompare(String(a.criadoEm || '')));
+      renderHomeList();
+      if (document.getElementById('viewWizard').classList.contains('active')) {
+        if (wizardStep === 4) renderLocationChips('locChips', 'wizLocInput');
+        if (wizardStep === 5) renderTipoChips();
+      }
+    }
+
+    // ================= API GITHUB (1 FICHEIRO POR EQUIPAMENTO) =================
+    function encodeRepoPath(repoPath) {
+      return repoPath.split('/').map(encodeURIComponent).join('/');
+    }
+
+    function ghHeaders(withJson) {
+      const h = {
+        Authorization: `Bearer ${ghToken}`,
+        Accept: 'application/vnd.github+json'
+      };
+      if (withJson) h['Content-Type'] = 'application/json';
+      return h;
+    }
+
+    async function ghFetchContents(repoPath) {
+      const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${encodeRepoPath(repoPath)}?ref=${encodeURIComponent(GH_BRANCH)}`;
+      return fetch(url, { headers: ghHeaders(false), cache: 'no-store' });
+    }
+
+    async function ghReadJsonFile(repoPath) {
+      const res = await ghFetchContents(repoPath);
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const info = await res.json();
+      let b64 = info.content || '';
+
+      // Se o ficheiro exceder 1 MB, a Contents API omite content -> ler via Git Blobs API
+      if (!b64 && info.sha) {
+        const blobUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/git/blobs/${info.sha}`;
+        const blobRes = await fetch(blobUrl, { headers: ghHeaders(false), cache: 'no-store' });
+        if (!blobRes.ok) throw new Error(`Blob HTTP ${blobRes.status}`);
+        const blobInfo = await blobRes.json();
+        b64 = blobInfo.content || '';
+      }
+
+      const text = base64ToUtf8(b64);
+      return { sha: info.sha, data: JSON.parse(text) };
+    }
+
+    async function ghPutJsonFile(repoPath, objData, commitMsg, knownSha) {
+      const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${encodeRepoPath(repoPath)}`;
+      const contentB64 = utf8ToBase64(JSON.stringify(objData));
+      let sha = knownSha || '';
+
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        if (!sha || attempt > 1) {
+          const check = await ghFetchContents(repoPath);
+          if (check.ok) {
+            const info = await check.json();
+            sha = info.sha || '';
+          } else if (check.status === 404) {
+            sha = '';
+          }
+        }
+
+        const payload = {
+          message: commitMsg,
+          branch: GH_BRANCH,
+          content: contentB64,
+          ...(sha ? { sha } : {})
+        };
+
+        const putRes = await fetch(url, {
+          method: 'PUT',
+          headers: ghHeaders(true),
+          body: JSON.stringify(payload)
+        });
+
+        if (putRes.ok) {
+          const saved = await putRes.json();
+          return (saved.content && saved.content.sha) ? saved.content.sha : '';
+        }
+
+        // 409/422 pode ocorrer quando 2 colegas gravam ao mesmo segundo -> espera breve e repete
+        if ((putRes.status === 409 || putRes.status === 422) && attempt < 3) {
+          await sleep(450 + Math.floor(Math.random() * 750));
+          continue;
+        }
+
+        throw new Error(`PUT HTTP ${putRes.status}`);
+      }
+      throw new Error('Falha no envio após 3 tentativas');
+    }
+
+    async function ghDeleteFile(repoPath, commitMsg, knownSha) {
+      const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${encodeRepoPath(repoPath)}`;
+      let sha = knownSha || '';
+
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        if (!sha || attempt > 1) {
+          const check = await ghFetchContents(repoPath);
+          if (check.status === 404) return true;
+          if (check.ok) {
+            const info = await check.json();
+            sha = info.sha || '';
+          }
+        }
+        if (!sha) return true;
+
+        const delRes = await fetch(url, {
+          method: 'DELETE',
+          headers: ghHeaders(true),
+          body: JSON.stringify({
+            message: commitMsg,
+            branch: GH_BRANCH,
+            sha
+          })
+        });
+
+        if (delRes.ok || delRes.status === 404) return true;
+        if (delRes.status === 409 && attempt < 3) {
+          await sleep(450 + Math.floor(Math.random() * 750));
+          continue;
+        }
+        throw new Error(`DELETE HTTP ${delRes.status}`);
+      }
+      return false;
+    }
+
+    // ================= MOTOR DE SINCRONIZAÇÃO (2+ PESSOAS EM SIMULTÂNEO) =================
+    function startAutoSync() {
+      stopAutoSync();
+      if (!ghToken) {
+        setSyncBanner('pending', '🟡 Modo local (abre pelo link com #token=... para sincronizar no GitHub)');
+        return;
+      }
+      syncWithGitHub(false);
+      syncTimer = setInterval(() => syncWithGitHub(false), SYNC_INTERVAL_MS);
+    }
+
+    function stopAutoSync() {
+      if (syncTimer) {
+        clearInterval(syncTimer);
+        syncTimer = null;
+      }
+    }
+
+    function setSyncBanner(cls, text) {
+      const banner = document.getElementById('syncBanner');
+      banner.className = 'sync-banner' + (cls ? ' ' + cls : '');
+      document.getElementById('syncStatusText').textContent = text;
+    }
+
+    async function syncWithGitHub(isManual) {
+      if (!ghToken) {
+        if (isManual) promptManualToken();
+        return;
+      }
+      if (!currentInstSlug || isSyncing) return;
+
+      if (!navigator.onLine) {
+        const allLocal = await idbGetByInst(currentInstSlug);
+        const pend = allLocal.filter(e => e.pendingSync || e.pendingDelete).length;
+        setSyncBanner('pending', pend > 0
+          ? `🟡 Sem internet · ${pend} equipamento(s) em fila para o GitHub`
+          : '🟡 Sem internet · a guardar localmente');
+        return;
+      }
+
+      isSyncing = true;
+      if (isManual) setSyncBanner('', '🔄 A sincronizar com GitHub...');
+
+      const instFolder = `${GH_FOLDER}/${currentInstSlug}`;
+
+      try {
+        const allLocal = await idbGetByInst(currentInstSlug);
+        const localMap = new Map(allLocal.map(e => [e.id, e]));
+        let changedLocally = false;
+
+        // 1. Garantir _meta.json com o nome bonito da instalação quando há envios
+        const hasPendingUploads = allLocal.some(e => e.pendingSync && !e.pendingDelete);
+        if (hasPendingUploads) {
+          const metaPath = `${instFolder}/_meta.json`;
+          const metaCheck = await ghFetchContents(metaPath);
+          if (metaCheck.status === 404) {
+            await ghPutJsonFile(metaPath, {
+              name: currentEdificio,
+              slug: currentInstSlug,
+              createdBy: currentTech,
+              updatedAt: new Date().toISOString()
+            }, `PMP: cria instalação ${currentEdificio}`, '');
+          }
+        }
+
+        // 2. Enviar eliminações pendentes
+        for (const item of allLocal) {
+          if (item.pendingDelete) {
+            const fPath = `${instFolder}/${item.id}.json`;
+            await ghDeleteFile(fPath, `PMP: elimina ${item.nome || item.id}`, item.ghSha || '');
+            await idbDelete(item.id);
+            localMap.delete(item.id);
+            changedLocally = true;
+          }
+        }
+
+        // 3. Enviar novos equipamentos / alterações pendentes (1 ficheiro por equipamento)
+        for (const item of allLocal) {
+          if (item.pendingSync && !item.pendingDelete) {
+            const fPath = `${instFolder}/${item.id}.json`;
+            const cleanObj = stripLocalFlags(item);
+            const newSha = await ghPutJsonFile(
+              fPath,
+              cleanObj,
+              `PMP (${currentTech}): ${item.nome || item.id}`,
+              item.ghSha || ''
+            );
+            item.ghSha = newSha;
+            item.pendingSync = false;
+            await idbPut(item);
+            changedLocally = true;
+          }
+        }
+
+        // 4. Listar ficheiros da instalação no GitHub (só metadados + sha)
+        const dirRes = await ghFetchContents(instFolder);
+        if (dirRes.status === 401 || dirRes.status === 403) {
+          throw new Error(`HTTP ${dirRes.status}`);
+        }
+
+        const remoteIds = new Set();
+        if (dirRes.ok) {
+          const files = await dirRes.json();
+          if (Array.isArray(files)) {
+            for (const f of files) {
+              if (f.type !== 'file' || !f.name.endsWith('.json') || f.name === '_meta.json') continue;
+              const eqId = f.name.slice(0, -5);
+              remoteIds.add(eqId);
+
+              const localItem = localMap.get(eqId);
+              // Só descarrega se for novo ou se o SHA mudou no GitHub (alterado pelo colega)
+              if (!localItem || (!localItem.pendingSync && localItem.ghSha !== f.sha)) {
+                const remote = await ghReadJsonFile(`${instFolder}/${f.name}`);
+                if (remote && remote.data && remote.data.id) {
+                  const rec = {
+                    ...remote.data,
+                    instSlug: currentInstSlug,
+                    edificio: remote.data.edificio || currentEdificio,
+                    ghSha: remote.sha,
+                    pendingSync: false,
+                    pendingDelete: false
+                  };
+                  await idbPut(rec);
+                  localMap.set(eqId, rec);
+                  changedLocally = true;
+                }
+              }
+            }
+
+            // Remover localmente itens que já tinham sido sincronizados mas o colega apagou no GitHub
+            for (const [eqId, localItem] of localMap.entries()) {
+              if (!localItem.pendingSync && !localItem.pendingDelete && localItem.ghSha && !remoteIds.has(eqId)) {
+                await idbDelete(eqId);
+                localMap.delete(eqId);
+                changedLocally = true;
+              }
+            }
+          }
+        }
+
+        if (changedLocally) {
+          await refreshLocalEquipamentos();
+        }
+
+        const hora = new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const techs = new Set(equipamentos.map(e => e.tecnico).filter(Boolean));
+        const techsTxt = techs.size > 1 ? ` · ${techs.size} técnicos` : '';
+        setSyncBanner('synced', `🟢 GitHub sincronizado (${hora})${techsTxt}`);
+      } catch (err) {
+        console.error('Erro GitHub sync:', err);
+        const msg = String(err.message || '');
+        if (msg.includes('401') || msg.includes('403')) {
+          setSyncBanner('error', '🔴 Token inválido ou sem permissão Contents (Read & write)');
+        } else {
+          setSyncBanner('error', `🔴 Erro ao sincronizar com GitHub (${msg || 'rede'})`);
+        }
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    function stripLocalFlags(item) {
+      const copy = { ...item };
+      delete copy.pendingSync;
+      delete copy.pendingDelete;
+      delete copy.ghSha;
+      return copy;
+    }
+
+    // ================= NAVEGAÇÃO ENTRE VISTAS =================
+    function showView(viewId) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+      document.getElementById('bottomCtaBar').style.display = viewId === 'viewHome' ? 'flex' : 'none';
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // ================= PÁGINA INICIAL =================
+    function renderHomeList() {
+      const container = document.getElementById('equipList');
+      const countLbl = document.getElementById('equipCountLbl');
+      const searchInput = document.getElementById('homeSearchInput');
+
+      const total = equipamentos.length;
+      countLbl.textContent = total === 1 ? '1 equipamento registado' : `${total} equipamentos registados`;
+      searchInput.style.display = total >= 3 ? 'block' : 'none';
+
+      const q = (searchInput.value || '').trim().toLowerCase();
+      const filtered = equipamentos.filter(eq => {
+        if (!q) return true;
+        return (
+          (eq.nome || '').toLowerCase().includes(q) ||
+          (eq.localizacao || '').toLowerCase().includes(q) ||
+          (eq.tipo || '').toLowerCase().includes(q) ||
+          (eq.marca || '').toLowerCase().includes(q) ||
+          (eq.modelo || '').toLowerCase().includes(q) ||
+          (eq.tecnico || '').toLowerCase().includes(q)
+        );
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            ${total === 0
+              ? 'Ainda não existem equipamentos registados nesta instalação.<br>Carrega em <strong>+ Novo Equipamento</strong> em baixo para começar.'
+              : 'Nenhum equipamento encontrado para essa pesquisa.'}
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(eq => {
+        const thumbSrc = eq.foto1 || eq.foto2 || eq.foto3 || '';
+        const thumbHtml = thumbSrc
+          ? `<img src="${thumbSrc}" alt="Foto 1" />`
+          : `<span>Sem<br>foto</span>`;
+        const extraSub = [eq.marca, eq.modelo].filter(Boolean).join(' · ');
+        const techShort = (eq.tecnico || '').split(' ')[0];
+        const isPend = eq.pendingSync && ghToken;
+        const pendCls = isPend ? ' pending-sync' : '';
+        const techBadge = techShort ? `${isPend ? '⏳ ' : ''}${techShort}` : '';
+
+        return `
+          <div class="equip-card${pendCls}" onclick="openEquipmentDetail('${escapeJs(eq.id)}')">
+            <div class="equip-thumb">${thumbHtml}</div>
+            <div class="equip-col">
+              <div class="equip-col-lbl">Nome</div>
+              <div class="equip-col-val">${escapeHtml(eq.nome || 'Sem nome')}</div>
+              ${extraSub ? `<div class="equip-col-sub">${escapeHtml(extraSub)}</div>` : ''}
+            </div>
+            <div class="equip-col">
+              <div class="equip-col-lbl">Localização</div>
+              <div class="equip-col-val">${escapeHtml(eq.localizacao || '—')}</div>
+            </div>
+            <div class="equip-col">
+              <div class="equip-col-lbl">Tipo</div>
+              <div class="equip-col-val">${escapeHtml(eq.tipo || '—')}</div>
+              ${techBadge ? `<div class="equip-col-sub">${escapeHtml(techBadge)}</div>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ================= FLUXO "NOVO EQUIPAMENTO" (WIZARD) =================
+    function startNewEquipmentFlow() {
+      isEditingExisting = false;
+      const techTag = slugify(currentTech).slice(0, 4) || 'tec';
+      const rand = Math.random().toString(36).slice(2, 6);
+      const nowIso = new Date().toISOString();
+
+      draft = {
+        id: `eq_${Date.now()}_${techTag}_${rand}`,
+        instSlug: currentInstSlug,
+        edificio: currentEdificio,
+        foto1: '',
+        foto2: '',
+        foto3: '',
+        localizacao: '',
+        tipo: '',
+        nome: '',
+        marca: '',
+        modelo: '',
+        numSerie: '',
+        obs: '',
+        tecnico: currentTech,
+        criadoEm: nowIso,
+        atualizadoEm: nowIso,
+        ghSha: '',
+        pendingSync: true,
+        pendingDelete: false
+      };
+      wizardStep = 1;
+      showView('viewWizard');
+      renderWizardStep();
+    }
+
+    const PHOTO_STEPS = {
+      1: {
+        key: 'foto1',
+        title: '1.ª Foto — Enquadrar',
+        desc: 'Tira uma foto aberta para enquadrar o equipamento na divisão ou espaço.',
+        btnLabel: '📷 Tirar 1.ª Foto (Enquadrar)'
+      },
+      2: {
+        key: 'foto2',
+        title: '2.ª Foto — Equipamento',
+        desc: 'Tira uma foto focada no equipamento propriamente dito.',
+        btnLabel: '📷 Tirar 2.ª Foto (Equipamento)'
+      },
+      3: {
+        key: 'foto3',
+        title: '3.ª Foto — Chapa',
+        desc: 'Tira uma foto nítida da chapa de características (Marca, Modelo, Nº de Série).',
+        btnLabel: '📷 Tirar 3.ª Foto (Chapa)'
+      }
+    };
+
+    function renderWizardStep() {
+      const bars = document.querySelectorAll('#wizardStepper .step-bar');
+      bars.forEach((bar, idx) => {
+        bar.className = 'step-bar';
+        if (idx + 1 < wizardStep) bar.classList.add('done');
+        else if (idx + 1 === wizardStep) bar.classList.add('current');
+      });
+
+      document.getElementById('wizKicker').textContent = `Passo ${wizardStep} de 5`;
+
+      const photoArea = document.getElementById('wizPhotoArea');
+      const locArea   = document.getElementById('wizLocArea');
+      const tipoArea  = document.getElementById('wizTipoArea');
+      const btnPrev   = document.getElementById('btnWizPrev');
+      const btnNext   = document.getElementById('btnWizNext');
+
+      photoArea.style.display = 'none';
+      locArea.style.display = 'none';
+      tipoArea.style.display = 'none';
+
+      btnPrev.textContent = wizardStep === 1 ? 'Cancelar' : '← Anterior';
+
+      if (wizardStep >= 1 && wizardStep <= 3) {
+        const cfg = PHOTO_STEPS[wizardStep];
+        const currentPhoto = draft[cfg.key];
+
+        photoArea.style.display = 'block';
+        document.getElementById('wizTitle').textContent = cfg.title;
+        document.getElementById('wizDesc').textContent = cfg.desc;
+        document.getElementById('btnWizCamera').textContent = currentPhoto ? '🔄 Repetir Fotografia' : cfg.btnLabel;
+
+        const preview = document.getElementById('wizPhotoPreview');
+        if (currentPhoto) {
+          preview.innerHTML = `<img src="${currentPhoto}" alt="${cfg.title}" />`;
+          btnNext.textContent = wizardStep === 3 ? 'Seguinte: Localização →' : `Seguinte: ${wizardStep + 1}.ª Foto →`;
+        } else {
+          preview.innerHTML = `<span>A aguardar ${cfg.title}</span>`;
+          btnNext.textContent = 'Saltar →';
+        }
+      } else if (wizardStep === 4) {
+        locArea.style.display = 'block';
+        document.getElementById('wizTitle').textContent = 'Localização';
+        document.getElementById('wizDesc').textContent = 'Escreve ou toca numa localização já usada neste levantamento.';
+        const locInput = document.getElementById('wizLocInput');
+        locInput.value = draft.localizacao || '';
+        renderLocationChips('locChips', 'wizLocInput');
+        btnNext.textContent = 'Seguinte: Tipo →';
+        setTimeout(() => locInput.focus(), 60);
+      } else if (wizardStep === 5) {
+        tipoArea.style.display = 'block';
+        document.getElementById('wizTitle').textContent = 'Tipo de Equipamento';
+        document.getElementById('wizDesc').textContent = 'Escreve o tipo de equipamento (ex: UTA, Chiller, Split, Bomba...).';
+        const tipoInput = document.getElementById('wizTipoInput');
+        tipoInput.value = draft.tipo || '';
+        renderTipoChips();
+        renderTipoSuggestions('wizTipoInput', 'wizTipoSuggestions');
+        btnNext.textContent = 'Abrir Ficha →';
+        setTimeout(() => tipoInput.focus(), 60);
+      }
+    }
+
+    function renderLocationChips(wrapId, targetInputId) {
+      const uniqueLocs = [...new Set(equipamentos.map(e => (e.localizacao || '').trim()).filter(Boolean))].slice(0, 14);
+      const wrap = document.getElementById(wrapId);
+      if (!wrap) return;
+      if (uniqueLocs.length === 0) {
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.innerHTML = uniqueLocs.map(loc =>
+        `<button type="button" class="chip" onclick="selectLocChip('${targetInputId}', '${escapeJs(loc)}')">📍 ${escapeHtml(loc)}</button>`
+      ).join('');
+    }
+
+    function selectLocChip(inputId, val) {
+      document.getElementById(inputId).value = val;
+      if (draft) draft.localizacao = val;
+    }
+
+    function getAllKnownTipos() {
+      const usados = equipamentos.map(e => (e.tipo || '').trim()).filter(Boolean);
+      return [...new Set([...LISTA_TIPOS_PMP, ...usados])];
+    }
+
+    function renderTipoChips() {
+      const usados = [...new Set(equipamentos.map(e => (e.tipo || '').trim()).filter(Boolean))].slice(0, 10);
+      const wrap = document.getElementById('tipoChips');
+      if (!wrap) return;
+      if (usados.length === 0) {
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.innerHTML = usados.map(t =>
+        `<button type="button" class="chip" onclick="selectTipoValue('wizTipoInput','wizTipoSuggestions','${escapeJs(t)}')">${escapeHtml(t)}</button>`
+      ).join('');
+    }
+
+    function renderTipoSuggestions(inputId, listId) {
+      const input = document.getElementById(inputId);
+      const listEl = document.getElementById(listId);
+      const query = (input.value || '').trim().toLowerCase();
+      const allTipos = getAllKnownTipos();
+
+      if (allTipos.length === 0 || (!query && LISTA_TIPOS_PMP.length === 0)) {
+        listEl.classList.remove('open');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      const matches = allTipos.filter(t => t.toLowerCase().includes(query)).slice(0, 20);
+      if (matches.length === 0 || (matches.length === 1 && matches[0].toLowerCase() === query)) {
+        listEl.classList.remove('open');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      listEl.innerHTML = matches.map(t =>
+        `<div class="suggestion-item" onclick="selectTipoValue('${inputId}','${listId}','${escapeJs(t)}')">${escapeHtml(t)}</div>`
+      ).join('');
+      listEl.classList.add('open');
+    }
+
+    function selectTipoValue(inputId, listId, val) {
+      document.getElementById(inputId).value = val;
+      document.getElementById(listId).classList.remove('open');
+    }
+
+    function triggerWizardPhoto(useCamera) {
+      const cfg = PHOTO_STEPS[wizardStep];
+      pendingPhotoTarget = { mode: 'wizard', key: cfg.key };
+      const inp = document.getElementById(useCamera ? 'hiddenCamInput' : 'hiddenGalInput');
+      inp.value = '';
+      inp.click();
+    }
+
+    function wizardPrev() {
+      if (wizardStep === 4) {
+        draft.localizacao = document.getElementById('wizLocInput').value.trim();
+      } else if (wizardStep === 5) {
+        draft.tipo = document.getElementById('wizTipoInput').value.trim();
+      }
+
+      if (wizardStep === 1) {
+        const hasAnyPhoto = draft.foto1 || draft.foto2 || draft.foto3;
+        if (!hasAnyPhoto || confirm('Cancelar este novo registo?')) {
+          draft = null;
+          showView('viewHome');
+        }
+        return;
+      }
+      wizardStep--;
+      renderWizardStep();
+    }
+
+    function wizardNext() {
+      if (wizardStep === 4) {
+        const loc = document.getElementById('wizLocInput').value.trim();
+        if (!loc) {
+          alert('Escreve a localização do equipamento.');
+          document.getElementById('wizLocInput').focus();
+          return;
+        }
+        draft.localizacao = loc;
+      }
+
+      if (wizardStep === 5) {
+        const tipo = document.getElementById('wizTipoInput').value.trim();
+        if (!tipo) {
+          alert('Escreve o tipo de equipamento.');
+          document.getElementById('wizTipoInput').focus();
+          return;
+        }
+        draft.tipo = tipo;
+        if (!draft.nome) {
+          draft.nome = gerarNomeAutomatico(tipo);
+        }
+        openDetailFromDraft();
+        return;
+      }
+
+      wizardStep++;
+      renderWizardStep();
+    }
+
+    function gerarNomeAutomatico(tipo) {
+      const base = (tipo || 'Equipamento').trim();
+      const iguais = equipamentos.filter(e => (e.tipo || '').trim().toLowerCase() === base.toLowerCase()).length;
+      const num = String(iguais + 1).padStart(2, '0');
+      return `${base} ${num}`;
+    }
+
+    // ================= FICHA DO EQUIPAMENTO =================
+    function openDetailFromDraft() {
+      document.getElementById('detailKicker').textContent = isEditingExisting
+        ? `Editar Equipamento · por ${draft.tecnico || currentTech}`
+        : 'Novo Equipamento';
+      document.getElementById('detailHeading').textContent = isEditingExisting
+        ? (draft.nome || 'Ficha do Equipamento')
+        : 'Completar Dados da Chapa';
+      document.getElementById('btnDeleteEquip').style.display = isEditingExisting ? 'inline-flex' : 'none';
+
+      document.getElementById('detNome').value = draft.nome || '';
+      document.getElementById('detLocalizacao').value = draft.localizacao || '';
+      document.getElementById('detTipo').value = draft.tipo || '';
+      document.getElementById('detMarca').value = draft.marca || '';
+      document.getElementById('detModelo').value = draft.modelo || '';
+      document.getElementById('detNumSerie').value = draft.numSerie || '';
+      document.getElementById('detObs').value = draft.obs || '';
+      document.getElementById('detTipoSuggestions').classList.remove('open');
+
+      renderLocationChips('detLocChips', 'detLocalizacao');
+      renderDetailPhotos();
+      showView('viewDetail');
+    }
+
+    function openEquipmentDetail(id) {
+      const found = equipamentos.find(e => e.id === id);
+      if (!found) return;
+      isEditingExisting = true;
+      draft = JSON.parse(JSON.stringify(found));
+      openDetailFromDraft();
+    }
+
+    function renderDetailPhotos() {
+      const slots = [
+        { key: 'foto1', elId: 'slotImg1' },
+        { key: 'foto2', elId: 'slotImg2' },
+        { key: 'foto3', elId: 'slotImg3' }
+      ];
+      slots.forEach(s => {
+        const el = document.getElementById(s.elId);
+        el.innerHTML = draft[s.key] ? `<img src="${draft[s.key]}" alt="${s.key}" />` : 'Sem foto';
+      });
+      document.getElementById('btnVerChapa').style.display = draft.foto3 ? 'inline-block' : 'none';
+    }
+
+    function retakeDetailPhoto(photoKey) {
+      pendingPhotoTarget = { mode: 'detail', key: photoKey };
+      const inp = document.getElementById('hiddenCamInput');
+      inp.value = '';
+      inp.click();
+    }
+
+    async function acceptEquipment() {
+      const nome = document.getElementById('detNome').value.trim();
+      const localizacao = document.getElementById('detLocalizacao').value.trim();
+      const tipo = document.getElementById('detTipo').value.trim();
+      const marca = document.getElementById('detMarca').value.trim();
+      const modelo = document.getElementById('detModelo').value.trim();
+      const numSerie = document.getElementById('detNumSerie').value.trim();
+      const obs = document.getElementById('detObs').value.trim();
+
+      if (!localizacao) {
+        alert('O campo Localização é obrigatório.');
+        document.getElementById('detLocalizacao').focus();
+        return;
+      }
+      if (!tipo) {
+        alert('O campo Tipo é obrigatório.');
+        document.getElementById('detTipo').focus();
+        return;
+      }
+
+      draft.nome = nome || gerarNomeAutomatico(tipo);
+      draft.localizacao = localizacao;
+      draft.tipo = tipo;
+      draft.marca = marca;
+      draft.modelo = modelo;
+      draft.numSerie = numSerie;
+      draft.obs = obs;
+      draft.instSlug = currentInstSlug;
+      draft.edificio = currentEdificio;
+      draft.tecnico = draft.tecnico || currentTech;
+      draft.atualizadoEm = new Date().toISOString();
+      draft.pendingSync = true;
+      draft.pendingDelete = false;
+
+      await idbPut(draft);
+      draft = null;
+
+      await refreshLocalEquipamentos();
+      showView('viewHome');
+      syncWithGitHub(false);
+    }
+
+    function cancelDetail() {
+      if (!isEditingExisting) {
+        if (!confirm('Sair sem guardar este equipamento?')) return;
+      }
+      draft = null;
+      showView('viewHome');
+    }
+
+    async function deleteCurrentEquipment() {
+      if (!draft) return;
+      if (!confirm(`Eliminar "${draft.nome || 'este equipamento'}"?`)) return;
+
+      if (ghToken && draft.ghSha) {
+        draft.pendingDelete = true;
+        draft.pendingSync = false;
+        draft.atualizadoEm = new Date().toISOString();
+        await idbPut(draft);
+      } else {
+        await idbDelete(draft.id);
+      }
+
+      draft = null;
+      await refreshLocalEquipamentos();
+      showView('viewHome');
+      syncWithGitHub(false);
+    }
+
+    // ================= CAPTURA E COMPRESSÃO DE FOTOGRAFIAS =================
+    function handleImageSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || !pendingPhotoTarget || !draft) return;
+
+      const isChapa = pendingPhotoTarget.key === 'foto3';
+      const maxDim = isChapa ? 1200 : 900;
+      const quality = isChapa ? 0.76 : 0.68;
+
+      compressImageFile(file, maxDim, quality)
+        .then(dataUrl => {
+          draft[pendingPhotoTarget.key] = dataUrl;
+          if (pendingPhotoTarget.mode === 'wizard') {
+            renderWizardStep();
+          } else {
+            renderDetailPhotos();
+          }
+          pendingPhotoTarget = null;
+        })
+        .catch(() => {
+          alert('Não foi possível processar a fotografia. Tenta novamente.');
+        });
+    }
+
+    function compressImageFile(file, maxDim, quality) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round(h * (maxDim / w));
+                w = maxDim;
+              } else {
+                w = Math.round(w * (maxDim / h));
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ================= LIGHTBOX (AMPLIAR FOTO) =================
+    function openLightbox(photoKey, title) {
+      if (!draft || !draft[photoKey]) return;
+      document.getElementById('lightboxTitle').textContent = title;
+      document.getElementById('lightboxImg').src = draft[photoKey];
+      document.getElementById('lightboxModal').classList.add('open');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxModal').classList.remove('open');
+      document.getElementById('lightboxImg').src = '';
+    }
+
+    // ================= EXPORTAR / IMPORTAR JSON =================
+    async function exportJson() {
+      if (equipamentos.length === 0) {
+        alert('Não existem equipamentos para exportar.');
+        return;
+      }
+
+      const payload = {
+        tipoExportacao: 'Levantamento_PMP',
+        edificio: currentEdificio,
+        tecnicoExportacao: currentTech,
+        exportadoEm: new Date().toISOString(),
+        totalEquipamentos: equipamentos.length,
+        equipamentos: equipamentos.map(stripLocalFlags)
+      };
+
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const dataStr = new Date().toISOString().slice(0, 10);
+      const fileName = `Levantamento_PMP_${slugify(currentEdificio || 'Instalacao')}_${dataStr}.json`;
+
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const fileObj = new File([blob], fileName, { type: 'application/json' });
+
+      if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+        try {
+          await navigator.share({
+            title: fileName,
+            text: `Levantamento PMP - ${currentEdificio}`,
+            files: [fileObj]
+          });
+          return;
+        } catch (_) {}
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function importJson(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const lista = Array.isArray(parsed) ? parsed : (parsed.equipamentos || []);
+          if (!Array.isArray(lista) || lista.length === 0) {
+            alert('O ficheiro JSON não contém equipamentos válidos.');
+            return;
+          }
+
+          for (const item of lista) {
+            const rec = {
+              ...item,
+              id: item.id || `eq_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+              instSlug: currentInstSlug,
+              edificio: currentEdificio,
+              atualizadoEm: item.atualizadoEm || new Date().toISOString(),
+              ghSha: '',
+              pendingSync: true,
+              pendingDelete: false
+            };
+            await idbPut(rec);
+          }
+
+          await refreshLocalEquipamentos();
+          syncWithGitHub(false);
+          alert(`Importados ${lista.length} equipamento(s) para "${currentEdificio}".`);
+        } catch (e) {
+          alert('Erro ao ler o ficheiro JSON.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ================= UTILITÁRIOS UTF-8 / BASE64 =================
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(bin);
+    }
+
+    function base64ToUtf8(b64) {
+      const clean = String(b64 || '').replace(/\s+/g, '');
+      const bin = atob(clean);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return new TextDecoder('utf-8').decode(bytes);
+    }
+
+    function sleep(ms) {
+      return new Promise(r => setTimeout(r, ms));
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJs(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'");
+    }
+
+    function slugify(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '') || 'instalacao';
+    }
+  </script>
+</body>
+</html>
