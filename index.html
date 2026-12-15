@@ -1020,10 +1020,10 @@
     // =========================================================================
     // 1. CONFIGURAÇÃO DO REPOSITÓRIO GITHUB (NUNCA COLAR O TOKEN AQUI!)
     // O token entra automaticamente pelo link:
-    //   https://afonsorobertolmsi.github.io/visitas-tecnicas/pmp.html#token=SEU_TOKEN
+    //   https://afonsorobertolmsi.github.io/levantamento-pmp/#token=SEU_TOKEN
     // =========================================================================
     const GH_OWNER  = 'AfonsoRobertoLMSI';
-    const GH_REPO   = 'visitas-tecnicas';
+    const GH_REPO   = 'levantamento-pmp';
     const GH_BRANCH = 'main';
     const GH_FOLDER = 'pmp_dados';
 
@@ -1060,7 +1060,6 @@
     function extractTokenFromUrl() {
       let found = '';
 
-      // 1. Preferencial: hash fragment (#token=... ou #t=...) — nunca vai nos logs do servidor
       if (window.location.hash) {
         const hashClean = window.location.hash.replace(/^#/, '');
         const hashParams = new URLSearchParams(hashClean);
@@ -1070,7 +1069,6 @@
         }
       }
 
-      // 2. Fallback caso alguém escreva ?token=... em vez de #token=...
       if (!found && window.location.search) {
         const qParams = new URLSearchParams(window.location.search);
         found = (qParams.get('token') || qParams.get('t') || '').trim();
@@ -1078,7 +1076,6 @@
 
       if (found) {
         localStorage.setItem(STORAGE_KEY_TOKEN, found);
-        // Remove imediatamente o token da barra de endereços
         const cleanUrl = window.location.origin + window.location.pathname;
         window.history.replaceState(null, '', cleanUrl);
       }
@@ -1330,7 +1327,6 @@
       const info = await res.json();
       let b64 = info.content || '';
 
-      // Se o ficheiro exceder 1 MB, a Contents API omite content -> ler via Git Blobs API
       if (!b64 && info.sha) {
         const blobUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/git/blobs/${info.sha}`;
         const blobRes = await fetch(blobUrl, { headers: ghHeaders(false), cache: 'no-store' });
@@ -1377,7 +1373,6 @@
           return (saved.content && saved.content.sha) ? saved.content.sha : '';
         }
 
-        // 409/422 pode ocorrer quando 2 colegas gravam ao mesmo segundo -> espera breve e repete
         if ((putRes.status === 409 || putRes.status === 422) && attempt < 3) {
           await sleep(450 + Math.floor(Math.random() * 750));
           continue;
@@ -1473,7 +1468,7 @@
         const localMap = new Map(allLocal.map(e => [e.id, e]));
         let changedLocally = false;
 
-        // 1. Garantir _meta.json com o nome bonito da instalação quando há envios
+        // 1. Garantir _meta.json com o nome da instalação
         const hasPendingUploads = allLocal.some(e => e.pendingSync && !e.pendingDelete);
         if (hasPendingUploads) {
           const metaPath = `${instFolder}/_meta.json`;
@@ -1533,7 +1528,6 @@
               remoteIds.add(eqId);
 
               const localItem = localMap.get(eqId);
-              // Só descarrega se for novo ou se o SHA mudou no GitHub (alterado pelo colega)
               if (!localItem || (!localItem.pendingSync && localItem.ghSha !== f.sha)) {
                 const remote = await ghReadJsonFile(`${instFolder}/${f.name}`);
                 if (remote && remote.data && remote.data.id) {
@@ -1552,7 +1546,7 @@
               }
             }
 
-            // Remover localmente itens que já tinham sido sincronizados mas o colega apagou no GitHub
+            // Remover localmente itens apagados pelo colega no GitHub
             for (const [eqId, localItem] of localMap.entries()) {
               if (!localItem.pendingSync && !localItem.pendingDelete && localItem.ghSha && !remoteIds.has(eqId)) {
                 await idbDelete(eqId);
