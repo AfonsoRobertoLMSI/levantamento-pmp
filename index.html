@@ -236,6 +236,7 @@
       border: 1px solid var(--border);
       background: #fff;
       color: var(--muted);
+      word-break: break-word;
     }
 
     .sync-banner.synced {
@@ -1019,8 +1020,8 @@
   <script>
     // =========================================================================
     // 1. CONFIGURAÇÃO DO REPOSITÓRIO GITHUB (NUNCA COLAR O TOKEN AQUI!)
-    // O token entra automaticamente pelo link:
-    //   https://afonsorobertolmsi.github.io/levantamento-pmp/#token=SEU_TOKEN
+    // O token entra pelo link (Classic ghp_... ou Fine-grained github_pat_...):
+    //   https://afonsorobertolmsi.github.io/levantamento-pmp/#token=ghp_...
     // =========================================================================
     const GH_OWNER  = 'AfonsoRobertoLMSI';
     const GH_REPO   = 'levantamento-pmp';
@@ -1056,22 +1057,39 @@
     let syncTimer = null;
     let isSyncing = false;
 
-    // ================= LEITURA DO TOKEN NO LINK (#token=...) =================
+    // ================= LEITURA E NORMALIZAÇÃO DO TOKEN (CLASSIC & FINE-GRAINED) =================
+    function cleanRawToken(raw) {
+      let s = String(raw || '').trim();
+      if (!s) return '';
+
+      // Se o utilizador colar o link completo com #token=... ou ?token=...
+      const mParam = s.match(/(?:[#?&](?:token|t)=)([^\s&#]+)/i);
+      if (mParam && mParam[1]) {
+        s = decodeURIComponent(mParam[1]);
+      } else {
+        // Ou se colar diretamente token=ghp_...
+        s = s.replace(/^(?:token|t)=/i, '');
+      }
+
+      // Remove espaços ou quebras de linha acidentais
+      return s.replace(/\s+/g, '');
+    }
+
     function extractTokenFromUrl() {
       let found = '';
 
       if (window.location.hash) {
         const hashClean = window.location.hash.replace(/^#/, '');
         const hashParams = new URLSearchParams(hashClean);
-        found = (hashParams.get('token') || hashParams.get('t') || '').trim();
-        if (!found && /^(ghp_|github_pat_)/.test(hashClean)) {
-          found = hashClean.trim();
+        found = cleanRawToken(hashParams.get('token') || hashParams.get('t') || '');
+        if (!found && /^(ghp_|gho_|github_pat_)/.test(hashClean)) {
+          found = cleanRawToken(hashClean);
         }
       }
 
       if (!found && window.location.search) {
         const qParams = new URLSearchParams(window.location.search);
-        found = (qParams.get('token') || qParams.get('t') || '').trim();
+        found = cleanRawToken(qParams.get('token') || qParams.get('t') || '');
       }
 
       if (found) {
@@ -1080,7 +1098,7 @@
         window.history.replaceState(null, '', cleanUrl);
       }
 
-      ghToken = (localStorage.getItem(STORAGE_KEY_TOKEN) || '').trim();
+      ghToken = cleanRawToken(localStorage.getItem(STORAGE_KEY_TOKEN) || '');
       updateTokenPill();
     }
 
@@ -1088,8 +1106,9 @@
       const pill = document.getElementById('tokenStatusPill');
       if (!pill) return;
       if (ghToken) {
+        const tipoLbl = ghToken.startsWith('ghp_') ? ' (Classic)' : '';
         pill.className = 'token-pill ok';
-        pill.textContent = '🟢 GitHub Ligado';
+        pill.textContent = `🟢 GitHub Ligado${tipoLbl}`;
       } else {
         pill.className = 'token-pill warn';
         pill.textContent = '🔑 Sem Token';
@@ -1098,17 +1117,17 @@
 
     function promptManualToken() {
       const msg = ghToken
-        ? 'GitHub já está ligado neste telemóvel.\nCola um novo token para substituir, ou deixa vazio e carrega em OK para remover:'
-        : 'Abre o site pelo link com #token=... ou cola aqui o Token do GitHub (guardado só neste telemóvel):';
+        ? 'GitHub já está ligado neste telemóvel.\nCola o novo Token (ghp_...) para substituir, ou deixa vazio e carrega em OK para remover:'
+        : 'Abre o site pelo link com #token=ghp_... ou cola aqui o teu Token Clássico do GitHub (guardado só neste telemóvel):';
       const val = prompt(msg, '');
       if (val === null) return;
-      const trimmed = val.trim();
-      if (!trimmed) {
+      const cleaned = cleanRawToken(val);
+      if (!cleaned) {
         localStorage.removeItem(STORAGE_KEY_TOKEN);
         ghToken = '';
       } else {
-        localStorage.setItem(STORAGE_KEY_TOKEN, trimmed);
-        ghToken = trimmed;
+        localStorage.setItem(STORAGE_KEY_TOKEN, cleaned);
+        ghToken = cleaned;
       }
       updateTokenPill();
       loadAvailableInstallationsForLogin();
@@ -1301,18 +1320,35 @@
       }
     }
 
-    // ================= API GITHUB (1 FICHEIRO POR EQUIPAMENTO) =================
+    // ================= API GITHUB (CLASSIC TOKEN + FINE-GRAINED) =================
     function encodeRepoPath(repoPath) {
       return repoPath.split('/').map(encodeURIComponent).join('/');
     }
 
+    function ghAuthHeaderValue() {
+      // Classic tokens (ghp_...) usam o esquema padrão "token"; Fine-grained (github_pat_...) usam "Bearer"
+      if (ghToken.startsWith('github_pat_')) {
+        return `Bearer ${ghToken}`;
+      }
+      return `token ${ghToken}`;
+    }
+
     function ghHeaders(withJson) {
       const h = {
-        Authorization: `Bearer ${ghToken}`,
-        Accept: 'application/vnd.github+json'
+        Authorization: ghAuthHeaderValue(),
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28'
       };
       if (withJson) h['Content-Type'] = 'application/json';
       return h;
+    }
+
+    async function readGhErrorDetail(res) {
+      try {
+        const data = await res.json();
+        if (data && data.message) return `${res.status} — ${data.message}`;
+      } catch (_) {}
+      return `HTTP ${res.status}`;
     }
 
     async function ghFetchContents(repoPath) {
@@ -1323,14 +1359,14 @@
     async function ghReadJsonFile(repoPath) {
       const res = await ghFetchContents(repoPath);
       if (res.status === 404) return null;
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) throw new Error(await readGhErrorDetail(res));
       const info = await res.json();
       let b64 = info.content || '';
 
       if (!b64 && info.sha) {
         const blobUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/git/blobs/${info.sha}`;
         const blobRes = await fetch(blobUrl, { headers: ghHeaders(false), cache: 'no-store' });
-        if (!blobRes.ok) throw new Error(`Blob HTTP ${blobRes.status}`);
+        if (!blobRes.ok) throw new Error(await readGhErrorDetail(blobRes));
         const blobInfo = await blobRes.json();
         b64 = blobInfo.content || '';
       }
@@ -1352,6 +1388,8 @@
             sha = info.sha || '';
           } else if (check.status === 404) {
             sha = '';
+          } else if (check.status === 401 || check.status === 403) {
+            throw new Error(await readGhErrorDetail(check));
           }
         }
 
@@ -1378,7 +1416,7 @@
           continue;
         }
 
-        throw new Error(`PUT HTTP ${putRes.status}`);
+        throw new Error(await readGhErrorDetail(putRes));
       }
       throw new Error('Falha no envio após 3 tentativas');
     }
@@ -1394,6 +1432,8 @@
           if (check.ok) {
             const info = await check.json();
             sha = info.sha || '';
+          } else if (check.status === 401 || check.status === 403) {
+            throw new Error(await readGhErrorDetail(check));
           }
         }
         if (!sha) return true;
@@ -1413,7 +1453,7 @@
           await sleep(450 + Math.floor(Math.random() * 750));
           continue;
         }
-        throw new Error(`DELETE HTTP ${delRes.status}`);
+        throw new Error(await readGhErrorDetail(delRes));
       }
       return false;
     }
@@ -1422,7 +1462,7 @@
     function startAutoSync() {
       stopAutoSync();
       if (!ghToken) {
-        setSyncBanner('pending', '🟡 Modo local (abre pelo link com #token=... para sincronizar no GitHub)');
+        setSyncBanner('pending', '🟡 Modo local (abre pelo link com #token=ghp_... para sincronizar no GitHub)');
         return;
       }
       syncWithGitHub(false);
@@ -1480,6 +1520,8 @@
               createdBy: currentTech,
               updatedAt: new Date().toISOString()
             }, `PMP: cria instalação ${currentEdificio}`, '');
+          } else if (metaCheck.status === 401 || metaCheck.status === 403) {
+            throw new Error(await readGhErrorDetail(metaCheck));
           }
         }
 
@@ -1515,7 +1557,7 @@
         // 4. Listar ficheiros da instalação no GitHub (só metadados + sha)
         const dirRes = await ghFetchContents(instFolder);
         if (dirRes.status === 401 || dirRes.status === 403) {
-          throw new Error(`HTTP ${dirRes.status}`);
+          throw new Error(await readGhErrorDetail(dirRes));
         }
 
         const remoteIds = new Set();
@@ -1567,12 +1609,8 @@
         setSyncBanner('synced', `🟢 GitHub sincronizado (${hora})${techsTxt}`);
       } catch (err) {
         console.error('Erro GitHub sync:', err);
-        const msg = String(err.message || '');
-        if (msg.includes('401') || msg.includes('403')) {
-          setSyncBanner('error', '🔴 Token inválido ou sem permissão Contents (Read & write)');
-        } else {
-          setSyncBanner('error', `🔴 Erro ao sincronizar com GitHub (${msg || 'rede'})`);
-        }
+        const msg = String(err.message || 'Erro de rede');
+        setSyncBanner('error', `🔴 Erro GitHub: ${msg}`);
       } finally {
         isSyncing = false;
       }
