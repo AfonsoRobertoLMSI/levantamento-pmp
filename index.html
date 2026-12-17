@@ -407,7 +407,7 @@
       background: #15803d;
     }
 
-    /* ================= PÁGINA INICIAL + FILTROS ================= */
+    /* ================= PÁGINA INICIAL + PESQUISA E FILTROS ESCONDIDOS ================= */
     .list-header {
       display: flex;
       align-items: center;
@@ -449,8 +449,15 @@
       box-shadow: var(--shadow);
     }
 
+    .home-search-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .search-mini {
-      width: 100%;
+      flex: 1;
+      min-width: 0;
       padding: 10px 12px;
       border: 1.5px solid var(--border);
       border-radius: 10px;
@@ -466,33 +473,106 @@
       box-shadow: 0 0 0 3px rgba(31, 78, 121, 0.12);
     }
 
-    .filters-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+    .btn-filters-toggle {
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 10px;
+      padding: 0 12px;
+      height: 41px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+    }
+
+    .btn-filters-toggle.open,
+    .btn-filters-toggle.has-active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .home-active-pills {
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
       margin-top: 8px;
     }
 
-    .filter-cell {
+    .home-active-pills.show {
       display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
+    }
+
+    .active-filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: var(--primary-dark);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .home-filters-drawer {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .home-filters-drawer.open {
+      display: block;
+    }
+
+    .filter-block {
+      margin-bottom: 10px;
+    }
+
+    .filter-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .filter-lbl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
     }
 
     .filter-lbl {
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--muted);
       padding-left: 2px;
     }
 
+    .filter-mini-link {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+
     .filter-select {
       width: 100%;
-      padding: 8px 10px;
+      padding: 9px 10px;
       border: 1.5px solid var(--border);
       border-radius: 10px;
-      font-size: 13.5px;
+      font-size: 14px;
       font-family: inherit;
       color: var(--text);
       background: #f8fafc;
@@ -509,6 +589,110 @@
       background: #eff6ff;
       color: var(--primary-dark);
       font-weight: 700;
+    }
+
+    .home-loc-search {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      margin-bottom: 7px;
+    }
+
+    .home-loc-search:focus {
+      border-color: var(--primary);
+    }
+
+    .home-loc-tree-box {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #fbfdff;
+      padding: 6px;
+      max-height: 215px;
+      overflow-y: auto;
+    }
+
+    .home-filter-tree-node {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .home-filter-tree-node:hover {
+      background: #f1f5f9;
+    }
+
+    .home-filter-tree-node.selected {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    .home-filter-tree-node-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .home-filter-tree-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .home-filter-tree-children {
+      margin-left: 14px;
+      padding-left: 8px;
+      border-left: 1.5px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-top: 2px;
+      margin-bottom: 3px;
+    }
+
+    .home-filter-drawer-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-drawer-sm {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #334155;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .btn-drawer-sm.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
     }
 
     .equip-list {
@@ -1337,8 +1521,51 @@
       </div>
 
       <div class="home-search-panel" id="homeSearchPanel">
-        <input type="text" id="homeSearchInput" class="search-mini" placeholder="Pesquisar por nome, localização, tipo, marca, modelo..." oninput="renderHomeList()" />
-        <div class="filters-grid" id="homeFiltersGrid"></div>
+        <div class="home-search-row">
+          <input
+            type="text"
+            id="homeSearchInput"
+            class="search-mini"
+            placeholder="Pesquisar por nome, localização, tipo, marca..."
+            onfocus="openHomeFilters()"
+            onclick="openHomeFilters()"
+            oninput="renderHomeList()"
+          />
+          <button type="button" class="btn-filters-toggle" id="btnToggleFilters" onclick="toggleHomeFilters()">Filtros</button>
+        </div>
+
+        <div class="home-active-pills" id="homeActivePills"></div>
+
+        <div class="home-filters-drawer" id="homeFiltersDrawer">
+          <div class="filter-block">
+            <div class="filter-lbl-row">
+              <label class="filter-lbl" for="filterTipoSelect">Tipo de Equipamento</label>
+            </div>
+            <select id="filterTipoSelect" class="filter-select" onchange="onChangeFilterTipo(this.value)">
+              <option value="">Todos os tipos</option>
+            </select>
+          </div>
+
+          <div class="filter-block">
+            <div class="filter-lbl-row">
+              <label class="filter-lbl" for="homeLocTreeSearch">Localização (Árvore)</label>
+              <button type="button" class="filter-mini-link" id="btnClearLocFilter" style="display:none;" onclick="clearLocFilter()">Todas</button>
+            </div>
+            <input
+              type="text"
+              id="homeLocTreeSearch"
+              class="home-loc-search"
+              placeholder="Pesquisar na árvore de localizações..."
+              oninput="onHomeLocTreeSearchInput(this.value)"
+            />
+            <div class="home-loc-tree-box" id="homeLocTreeList"></div>
+          </div>
+
+          <div class="home-filter-drawer-footer">
+            <button type="button" class="btn-drawer-sm" onclick="clearHomeFilters()">Limpar</button>
+            <button type="button" class="btn-drawer-sm primary" onclick="closeHomeFilters()">Fechar</button>
+          </div>
+        </div>
       </div>
 
       <div id="equipList" class="equip-list"></div>
@@ -1580,13 +1807,16 @@
     let isSyncing = false;
     let isExporting = false;
 
-    // Estado da árvore de localizações
+    // Estado da árvore de localizações (Wizard / Ficha)
     let activeSubForm = { mode: null, parentPath: null }; // mode: 'wiz' | 'det'
     let treePathRegistry = {};
 
-    // Estado dos filtros da página inicial
+    // Estado dos filtros da página inicial (escondidos por defeito)
+    let homeFiltersOpen = false;
     let homeFilterTipo = '';
-    let homeFilterLocLevels = []; // ex.: ['Piso 0', 'Sala X', ...]
+    let homeFilterLocPath = '';
+    let homeLocTreeQuery = '';
+    let homeFilterPathRegistry = {};
 
     // ================= LEITURA E NORMALIZAÇÃO DO TOKEN (CLASSIC & FINE-GRAINED) =================
     function cleanRawToken(raw) {
@@ -1810,7 +2040,7 @@
       } catch (_) {}
     }
 
-    function buildLocationTree() {
+    function buildLocationTree(includeCustomAndDraft = true) {
       const root = { name: '', path: [], pathStr: '', directCount: 0, totalCount: 0, children: new Map() };
 
       function ensurePath(parts, countEquipment) {
@@ -1843,14 +2073,16 @@
         if (parts.length > 0) ensurePath(parts, true);
       });
 
-      getCustomLocationPaths().forEach(p => {
-        const parts = parseLocPath(p);
-        if (parts.length > 0) ensurePath(parts, false);
-      });
+      if (includeCustomAndDraft) {
+        getCustomLocationPaths().forEach(p => {
+          const parts = parseLocPath(p);
+          if (parts.length > 0) ensurePath(parts, false);
+        });
 
-      if (draft && draft.localizacao) {
-        const parts = parseLocPath(draft.localizacao);
-        if (parts.length > 0) ensurePath(parts, false);
+        if (draft && draft.localizacao) {
+          const parts = parseLocPath(draft.localizacao);
+          if (parts.length > 0) ensurePath(parts, false);
+        }
       }
 
       return root;
@@ -1870,7 +2102,7 @@
 
       const selectedPath = getSelectedLocForMode(mode);
       const selectedLower = selectedPath.toLowerCase();
-      const tree = buildLocationTree();
+      const tree = buildLocationTree(true);
 
       if (mode === 'wiz') {
         const banner = document.getElementById('wizLocSelectedBanner');
@@ -2049,7 +2281,7 @@
       }
     }
 
-    // ================= FILTROS DA PÁGINA INICIAL (TIPO + CADA NÍVEL DA ÁRVORE) =================
+    // ================= FILTROS DA PÁGINA INICIAL (ESCONDIDOS + ÁRVORE ÚNICA PESQUISÁVEL) =================
     function getUniqueSortedStrings(values) {
       const map = new Map();
       values.forEach(v => {
@@ -2063,94 +2295,185 @@
       );
     }
 
-    function getLevelLabel(lvl) {
-      if (lvl === 0) return 'Localização (Nível 1)';
-      if (lvl === 1) return 'Sub-localização (Nível 2)';
-      return `Localização (Nível ${lvl + 1})`;
+    function openHomeFilters() {
+      if (!homeFiltersOpen) {
+        homeFiltersOpen = true;
+        updateHomeFiltersDrawerVisibility();
+      }
+    }
+
+    function closeHomeFilters() {
+      homeFiltersOpen = false;
+      updateHomeFiltersDrawerVisibility();
+    }
+
+    function toggleHomeFilters() {
+      homeFiltersOpen = !homeFiltersOpen;
+      updateHomeFiltersDrawerVisibility();
+    }
+
+    function updateHomeFiltersDrawerVisibility() {
+      const drawer = document.getElementById('homeFiltersDrawer');
+      const btn = document.getElementById('btnToggleFilters');
+      if (!drawer || !btn) return;
+
+      drawer.classList.toggle('open', homeFiltersOpen);
+
+      const activeCount = (homeFilterTipo ? 1 : 0) + (homeFilterLocPath ? 1 : 0);
+      btn.textContent = activeCount > 0 ? `Filtros (${activeCount})` : 'Filtros';
+      btn.classList.toggle('open', homeFiltersOpen);
+      btn.classList.toggle('has-active', activeCount > 0);
+    }
+
+    function pruneLocationTreeByQuery(node, queryLower) {
+      if (!queryLower) return node;
+
+      const directMatch = node.name && (
+        node.name.toLowerCase().includes(queryLower) ||
+        node.pathStr.toLowerCase().includes(queryLower)
+      );
+
+      if (directMatch) return node;
+
+      const filteredChildren = new Map();
+      for (const [k, child] of node.children.entries()) {
+        const pruned = pruneLocationTreeByQuery(child, queryLower);
+        if (pruned) filteredChildren.set(k, pruned);
+      }
+
+      if (filteredChildren.size > 0 || !node.name) {
+        return { ...node, children: filteredChildren };
+      }
+      return null;
+    }
+
+    function renderHomeLocTreeFilter() {
+      const box = document.getElementById('homeLocTreeList');
+      const btnClearLoc = document.getElementById('btnClearLocFilter');
+      if (!box) return;
+
+      const tree = buildLocationTree(false);
+
+      // Validar se o filtro de localização selecionado ainda existe nos equipamentos
+      if (homeFilterLocPath) {
+        const selParts = parseLocPath(homeFilterLocPath).map(p => p.toLowerCase());
+        const stillExists = equipamentos.some(eq => {
+          const p = getEquipLocParts(eq).map(x => x.toLowerCase());
+          if (p.length < selParts.length) return false;
+          for (let i = 0; i < selParts.length; i++) {
+            if (p[i] !== selParts[i]) return false;
+          }
+          return true;
+        });
+        if (!stillExists) homeFilterLocPath = '';
+      }
+
+      if (btnClearLoc) {
+        btnClearLoc.style.display = homeFilterLocPath ? 'inline-block' : 'none';
+      }
+
+      const queryLower = (homeLocTreeQuery || '').trim().toLowerCase();
+      const filteredTree = pruneLocationTreeByQuery(tree, queryLower) || { children: new Map() };
+
+      homeFilterPathRegistry = {};
+      let seq = 0;
+      const selLower = (homeFilterLocPath || '').toLowerCase();
+
+      const sortNodes = (map) => [...map.values()].sort((a, b) =>
+        a.name.localeCompare(b.name, 'pt', { numeric: true, sensitivity: 'base' })
+      );
+
+      let html = '';
+
+      if (!queryLower) {
+        html += `
+          <button type="button" class="home-filter-tree-node${!selLower ? ' selected' : ''}" onclick="clearLocFilter()">
+            <span class="home-filter-tree-node-left">
+              <span class="home-filter-tree-name">Todas as localizações</span>
+            </span>
+            <span class="loc-node-count">${equipamentos.length}</span>
+          </button>`;
+      }
+
+      if (filteredTree.children.size === 0) {
+        html += `<div class="loc-tree-empty" style="padding:10px 6px;">Nenhuma localização encontrada.</div>`;
+        box.innerHTML = html;
+        return;
+      }
+
+      function renderNodes(nodeMap, depth) {
+        const nodes = sortNodes(nodeMap);
+        const cls = depth === 0 ? '' : 'home-filter-tree-children';
+        const inner = nodes.map(node => {
+          const key = `hf_${seq++}`;
+          homeFilterPathRegistry[key] = node.pathStr;
+          const isSelected = selLower && node.pathStr.toLowerCase() === selLower;
+          const childrenHtml = node.children.size > 0 ? renderNodes(node.children, depth + 1) : '';
+
+          return `
+            <div>
+              <button type="button" class="home-filter-tree-node${isSelected ? ' selected' : ''}" onclick="selectHomeLocFilter('${key}')">
+                <span class="home-filter-tree-node-left">
+                  <span class="home-filter-tree-name">${escapeHtml(node.name)}</span>
+                  ${isSelected ? '<span class="loc-node-check">✓</span>' : ''}
+                </span>
+                <span class="loc-node-count">${node.totalCount}</span>
+              </button>
+              ${childrenHtml}
+            </div>`;
+        }).join('');
+
+        return cls ? `<div class="${cls}">${inner}</div>` : inner;
+      }
+
+      html += renderNodes(filteredTree.children, 0);
+      box.innerHTML = html;
+    }
+
+    function renderHomeActivePills() {
+      const wrap = document.getElementById('homeActivePills');
+      if (!wrap) return;
+      const pills = [];
+
+      if (homeFilterTipo) {
+        pills.push(`<button type="button" class="active-filter-pill" onclick="onChangeFilterTipo('')">Tipo: ${escapeHtml(homeFilterTipo)} <span>×</span></button>`);
+      }
+      if (homeFilterLocPath) {
+        pills.push(`<button type="button" class="active-filter-pill" onclick="clearLocFilter()">Localização: ${escapeHtml(displayLocPath(homeFilterLocPath))} <span>×</span></button>`);
+      }
+
+      wrap.innerHTML = pills.join('');
+      wrap.classList.toggle('show', pills.length > 0);
     }
 
     function renderHomeFilters() {
       const panel = document.getElementById('homeSearchPanel');
-      const grid = document.getElementById('homeFiltersGrid');
-      if (!panel || !grid) return;
+      const tipoSelect = document.getElementById('filterTipoSelect');
+      if (!panel || !tipoSelect) return;
 
       if (equipamentos.length === 0) {
         panel.style.display = 'none';
-        grid.innerHTML = '';
+        homeFiltersOpen = false;
         return;
       }
 
       panel.style.display = 'block';
 
-      // 1. Opções de Tipo de Equipamento
+      // Atualizar opções de Tipo
       const tipos = getUniqueSortedStrings(equipamentos.map(e => e.tipo));
       if (homeFilterTipo && !tipos.some(t => t.toLowerCase() === homeFilterTipo.toLowerCase())) {
         homeFilterTipo = '';
       }
 
-      // 2. Opções dinâmicas para cada nível da árvore de localização
-      const maxDepth = equipamentos.reduce((m, e) => Math.max(m, getEquipLocParts(e).length), 0);
-      if (homeFilterLocLevels.length > maxDepth) {
-        homeFilterLocLevels = homeFilterLocLevels.slice(0, maxDepth);
-      }
+      tipoSelect.innerHTML = `<option value="">Todos os tipos</option>` + tipos.map(t =>
+        `<option value="${escapeHtml(t)}" ${t.toLowerCase() === homeFilterTipo.toLowerCase() ? 'selected' : ''}>${escapeHtml(t)}</option>`
+      ).join('');
+      tipoSelect.classList.toggle('active-filter', Boolean(homeFilterTipo));
 
-      const levelControls = [];
-      for (let lvl = 0; lvl < maxDepth; lvl++) {
-        // Filtra apenas equipamentos compatíveis com os níveis anteriores já escolhidos
-        const candidates = equipamentos.filter(eq => {
-          const parts = getEquipLocParts(eq);
-          for (let prev = 0; prev < lvl; prev++) {
-            const selPrev = (homeFilterLocLevels[prev] || '').trim().toLowerCase();
-            if (selPrev && (!parts[prev] || parts[prev].toLowerCase() !== selPrev)) {
-              return false;
-            }
-          }
-          return true;
-        });
-
-        const opts = getUniqueSortedStrings(candidates.map(eq => getEquipLocParts(eq)[lvl]));
-        const curSel = (homeFilterLocLevels[lvl] || '').trim();
-        if (curSel && !opts.some(o => o.toLowerCase() === curSel.toLowerCase())) {
-          homeFilterLocLevels[lvl] = '';
-        }
-
-        if (opts.length > 0) {
-          levelControls.push({
-            lvl,
-            options: opts,
-            selected: homeFilterLocLevels[lvl] || ''
-          });
-        } else {
-          // Se este nível não tem opções para o ramo pai escolhido, limpa níveis mais fundos
-          for (let k = lvl; k < homeFilterLocLevels.length; k++) {
-            homeFilterLocLevels[k] = '';
-          }
-          break;
-        }
-      }
-
-      let html = `
-        <div class="filter-cell">
-          <label class="filter-lbl" for="filterTipoSelect">Tipo de Equipamento</label>
-          <select id="filterTipoSelect" class="filter-select${homeFilterTipo ? ' active-filter' : ''}" onchange="onChangeFilterTipo(this.value)">
-            <option value="">Todos os tipos</option>
-            ${tipos.map(t => `<option value="${escapeHtml(t)}" ${t.toLowerCase() === homeFilterTipo.toLowerCase() ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}
-          </select>
-        </div>`;
-
-      levelControls.forEach(ctrl => {
-        const lbl = getLevelLabel(ctrl.lvl);
-        html += `
-          <div class="filter-cell">
-            <label class="filter-lbl" for="filterLocSelect_${ctrl.lvl}">${escapeHtml(lbl)}</label>
-            <select id="filterLocSelect_${ctrl.lvl}" class="filter-select${ctrl.selected ? ' active-filter' : ''}" onchange="onChangeFilterLocLevel(${ctrl.lvl}, this.value)">
-              <option value="">Todos (Nível ${ctrl.lvl + 1})</option>
-              ${ctrl.options.map(opt => `<option value="${escapeHtml(opt)}" ${opt.toLowerCase() === ctrl.selected.toLowerCase() ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
-            </select>
-          </div>`;
-      });
-
-      grid.innerHTML = html;
+      // Atualizar árvore única de localização + etiquetas + botão Filtros
+      renderHomeLocTreeFilter();
+      renderHomeActivePills();
+      updateHomeFiltersDrawerVisibility();
     }
 
     function onChangeFilterTipo(val) {
@@ -2158,25 +2481,41 @@
       renderHomeList();
     }
 
-    function onChangeFilterLocLevel(lvl, val) {
-      while (homeFilterLocLevels.length <= lvl) homeFilterLocLevels.push('');
-      homeFilterLocLevels[lvl] = (val || '').trim();
-      // Ao mudar um nível pai, revalida os níveis filhos automaticamente no renderHomeFilters()
+    function onHomeLocTreeSearchInput(val) {
+      homeLocTreeQuery = val || '';
+      renderHomeLocTreeFilter();
+    }
+
+    function selectHomeLocFilter(regKey) {
+      const pathStr = homeFilterPathRegistry[regKey] || '';
+      if (!pathStr) return;
+      if (homeFilterLocPath.toLowerCase() === pathStr.toLowerCase()) {
+        homeFilterLocPath = '';
+      } else {
+        homeFilterLocPath = pathStr;
+      }
+      renderHomeList();
+    }
+
+    function clearLocFilter() {
+      homeFilterLocPath = '';
       renderHomeList();
     }
 
     function clearHomeFilters() {
       homeFilterTipo = '';
-      homeFilterLocLevels = [];
+      homeFilterLocPath = '';
+      homeLocTreeQuery = '';
       const searchInput = document.getElementById('homeSearchInput');
+      const treeSearchInput = document.getElementById('homeLocTreeSearch');
       if (searchInput) searchInput.value = '';
+      if (treeSearchInput) treeSearchInput.value = '';
       renderHomeList();
     }
 
     function hasActiveHomeFilters() {
       const q = (document.getElementById('homeSearchInput').value || '').trim();
-      if (q || homeFilterTipo) return true;
-      return homeFilterLocLevels.some(v => Boolean((v || '').trim()));
+      return Boolean(q || homeFilterTipo || homeFilterLocPath);
     }
 
     // ================= INICIALIZAÇÃO =================
@@ -2270,9 +2609,12 @@
       currentInstSlug = slugify(edif);
 
       if (changedInst) {
+        homeFiltersOpen = false;
         homeFilterTipo = '';
-        homeFilterLocLevels = [];
+        homeFilterLocPath = '';
+        homeLocTreeQuery = '';
         document.getElementById('homeSearchInput').value = '';
+        document.getElementById('homeLocTreeSearch').value = '';
       }
 
       localStorage.setItem(STORAGE_KEY_TECH, currentTech);
@@ -2841,8 +3183,10 @@
 
         draft = null;
         equipamentos = [];
+        homeFiltersOpen = false;
         homeFilterTipo = '';
-        homeFilterLocLevels = [];
+        homeFilterLocPath = '';
+        homeLocTreeQuery = '';
         currentEdificio = '';
         currentInstSlug = '';
 
@@ -2852,6 +3196,7 @@
 
         document.getElementById('edificioLoginInput').value = '';
         document.getElementById('homeSearchInput').value = '';
+        document.getElementById('homeLocTreeSearch').value = '';
         renderHomeList();
         showView('viewHome');
         document.getElementById('loginOverlay').style.display = 'flex';
@@ -2899,6 +3244,7 @@
       const q = (searchInput.value || '').trim().toLowerCase();
       const qTerms = q ? q.split(/\s+/).filter(Boolean) : [];
       const tipoSel = homeFilterTipo.toLowerCase();
+      const locFilterParts = parseLocPath(homeFilterLocPath).map(p => p.toLowerCase());
 
       const filtered = equipamentos.filter(eq => {
         // 1. Filtro por Tipo
@@ -2906,16 +3252,16 @@
           return false;
         }
 
-        // 2. Filtros por cada parte / nível da árvore de localização
+        // 2. Filtro pela árvore de localização (inclui o nó escolhido e todos os seus filhos)
         const parts = getEquipLocParts(eq);
-        for (let lvl = 0; lvl < homeFilterLocLevels.length; lvl++) {
-          const sel = (homeFilterLocLevels[lvl] || '').trim().toLowerCase();
-          if (sel && (!parts[lvl] || parts[lvl].toLowerCase() !== sel)) {
-            return false;
+        if (locFilterParts.length > 0) {
+          if (parts.length < locFilterParts.length) return false;
+          for (let i = 0; i < locFilterParts.length; i++) {
+            if (parts[i].toLowerCase() !== locFilterParts[i]) return false;
           }
         }
 
-        // 3. Pesquisa livre (todas as palavras têm de coincidir em algum campo)
+        // 3. Pesquisa livre
         if (qTerms.length > 0) {
           const haystack = [
             eq.nome,
