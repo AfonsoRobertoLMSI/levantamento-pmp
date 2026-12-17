@@ -14,6 +14,7 @@
       --green: #16a34a;
       --green-soft: #f0fdf4;
       --green-border: #22c55e;
+      --amber: #d97706;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
@@ -171,15 +172,18 @@
       z-index: 50;
       background: var(--primary);
       color: #fff;
-      padding: 11px 14px;
+      padding: 10px 12px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      flex-direction: column;
+      gap: 8px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
     }
 
     .topbar-left {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
       min-width: 0;
     }
 
@@ -198,63 +202,99 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      margin-top: 2px;
+      flex-shrink: 0;
+      max-width: 48%;
     }
 
     .topbar-actions {
-      display: flex;
-      align-items: center;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 0.85fr;
       gap: 6px;
-      flex-shrink: 0;
+      width: 100%;
     }
 
     .icon-btn {
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.14);
       color: #fff;
       border-radius: 10px;
-      padding: 7px 10px;
+      padding: 8px 6px;
       font-size: 12px;
       font-weight: 700;
+      font-family: inherit;
       cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 36px;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
     }
 
     .icon-btn:active {
-      background: rgba(255, 255, 255, 0.24);
+      transform: scale(0.97);
     }
 
-    .sync-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      font-size: 12.5px;
-      font-weight: 700;
-      margin-bottom: 12px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--muted);
-      word-break: break-word;
+    .icon-btn.sync-synced {
+      background: var(--green);
+      border-color: #86efac;
+      color: #fff;
     }
 
-    .sync-banner.synced {
-      background: #f0fdf4;
-      border-color: #bbf7d0;
-      color: #166534;
+    .icon-btn.sync-pending {
+      background: var(--amber);
+      border-color: #fcd34d;
+      color: #fff;
     }
 
-    .sync-banner.pending {
-      background: #fffbeb;
-      border-color: #fde68a;
-      color: #92400e;
+    .icon-btn.sync-error {
+      background: var(--red);
+      border-color: #fca5a5;
+      color: #fff;
     }
 
-    .sync-banner.error {
-      background: #fef2f2;
-      border-color: #fecaca;
-      color: #991b1b;
+    .icon-btn.sync-busy {
+      background: rgba(255, 255, 255, 0.28);
+      border-color: rgba(255, 255, 255, 0.6);
+      color: #fff;
+    }
+
+    .icon-btn.export-btn {
+      background: var(--primary-dark);
+      border-color: rgba(255, 255, 255, 0.42);
+      color: #fff;
+    }
+
+    @media (min-width: 580px) {
+      .topbar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+      }
+
+      .topbar-left {
+        flex-direction: column;
+        gap: 2px;
+        flex: 1;
+      }
+
+      .topbar-sub {
+        max-width: 100%;
+      }
+
+      .topbar-actions {
+        display: flex;
+        width: auto;
+        flex-shrink: 0;
+      }
+
+      .icon-btn {
+        padding: 8px 11px;
+      }
     }
 
     .view {
@@ -291,6 +331,11 @@
       transform: scale(0.98);
     }
 
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .btn-block {
       width: 100%;
     }
@@ -302,6 +347,11 @@
 
     .btn-green {
       background: var(--green);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--red);
       color: #fff;
     }
 
@@ -527,7 +577,7 @@
     }
 
     .wiz-desc {
-      margin: 0 0 18px;
+      margin: 0 0 16px;
       font-size: 14px;
       color: var(--muted);
     }
@@ -624,6 +674,318 @@
     .suggestion-item:active,
     .suggestion-item:hover {
       background: #eff6ff;
+    }
+
+    /* ================= ÁRVORE DE LOCALIZAÇÕES ================= */
+    .loc-selected-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .loc-selected-banner.has-value {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+    }
+
+    .loc-selected-meta {
+      min-width: 0;
+    }
+
+    .loc-selected-kicker {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .loc-selected-banner.has-value .loc-selected-kicker {
+      color: var(--green);
+    }
+
+    .loc-selected-text {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .loc-selected-banner:not(.has-value) .loc-selected-text {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 13.5px;
+    }
+
+    .loc-repeat-btn {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #bfdbfe;
+      background: #eff6ff;
+      color: var(--primary);
+      font-size: 13.5px;
+      font-weight: 700;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .loc-repeat-btn:active {
+      background: #dbeafe;
+    }
+
+    .loc-tree-box {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: #fbfdff;
+      padding: 8px;
+      margin-bottom: 12px;
+      max-height: 310px;
+      overflow-y: auto;
+    }
+
+    .loc-tree-empty {
+      padding: 16px 10px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .loc-tree-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .loc-tree-children {
+      margin-left: 16px;
+      padding-left: 10px;
+      border-left: 2px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 2px;
+      margin-bottom: 4px;
+    }
+
+    .loc-node-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      transition: background 0.12s, border-color 0.12s;
+    }
+
+    .loc-node-row.selected {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+    }
+
+    .loc-node-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: transparent;
+      border: none;
+      padding: 3px 2px;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .loc-node-name {
+      font-size: 14px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .loc-node-count {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .loc-node-row.selected .loc-node-count {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .loc-node-check {
+      color: var(--green);
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .loc-add-sub-btn {
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: var(--primary);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .loc-add-sub-btn:active {
+      background: #dbeafe;
+    }
+
+    .loc-inline-form {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin: 4px 0 6px 16px;
+      padding: 7px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+    }
+
+    .loc-inline-form input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      outline: none;
+    }
+
+    .loc-inline-form input:focus {
+      border-color: var(--primary);
+    }
+
+    .loc-inline-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .loc-inline-btn.save {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .loc-inline-btn.cancel {
+      background: #fff;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .loc-new-root-box {
+      background: #f8fafc;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .loc-new-root-lbl {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .loc-new-root-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .loc-new-root-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #fff;
+      outline: none;
+    }
+
+    .loc-new-root-row input:focus {
+      border-color: var(--primary);
+    }
+
+    .loc-new-root-row button {
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      padding: 0 14px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .loc-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.35;
+    }
+
+    .det-tree-toggle {
+      margin-top: 7px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: var(--primary);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .det-tree-wrap {
+      margin-top: 10px;
+      display: none;
+    }
+
+    .det-tree-wrap.open {
+      display: block;
     }
 
     /* ================= FICHA DO EQUIPAMENTO ================= */
@@ -725,6 +1087,63 @@
       flex: 1;
     }
 
+    /* ================= MODAL DE CONFIRMAÇÃO EXPORTAR PMP ================= */
+    .confirm-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      z-index: 1500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .confirm-overlay.open {
+      display: flex;
+    }
+
+    .confirm-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 22px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+
+    .confirm-card h3 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      color: var(--text);
+    }
+
+    .confirm-card p {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .confirm-status {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 14px;
+      min-height: 18px;
+      display: none;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .confirm-actions .btn {
+      flex: 1;
+    }
+
     /* ================= MODAL DE ZOOM FOTO ================= */
     .lightbox {
       position: fixed;
@@ -760,19 +1179,6 @@
       max-width: 100%;
       max-height: 100%;
       border-radius: 10px;
-    }
-
-    .footer-tools {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-
-    .footer-tools .btn {
-      flex: 1;
-      padding: 10px 12px;
-      font-size: 13px;
     }
 
     @media (max-width: 420px) {
@@ -838,23 +1244,14 @@
         <div class="topbar-sub" id="topbarMeta">Técnico: —</div>
       </div>
       <div class="topbar-actions">
-        <button type="button" class="icon-btn" onclick="syncWithGitHub(true)" title="Sincronizar com GitHub agora">🔄 Sync</button>
+        <button type="button" class="icon-btn" id="btnSync" onclick="syncWithGitHub(true)" title="Sincronizar com GitHub agora">🔄 Sync</button>
+        <button type="button" class="icon-btn export-btn" id="btnExportPmp" onclick="openExportConfirm()" title="Exportar PMP e remover o edifício do GitHub">📤 Exportar PMP</button>
         <button type="button" class="icon-btn" onclick="openLogin()">👤 Trocar</button>
       </div>
     </header>
 
     <!-- ========== VISTA 1: PÁGINA INICIAL ========== -->
     <main id="viewHome" class="view active">
-      <div id="syncBanner" class="sync-banner">
-        <span id="syncStatusText">⚪ Modo local (abre pelo link com #token=...)</span>
-      </div>
-
-      <div class="footer-tools">
-        <button type="button" class="btn btn-outline" onclick="exportJson()">📤 Exportar JSON</button>
-        <button type="button" class="btn btn-outline" onclick="document.getElementById('importJsonInput').click()">📥 Importar JSON</button>
-        <input type="file" id="importJsonInput" accept=".json" style="display:none" onchange="importJson(event)" />
-      </div>
-
       <div class="list-header">
         <span class="list-count" id="equipCountLbl">0 equipamentos registados</span>
       </div>
@@ -891,11 +1288,30 @@
           </div>
         </div>
 
-        <!-- Passo 4: Localização -->
+        <!-- Passo 4: Localização em Árvore -->
         <div id="wizLocArea" style="display:none;">
-          <label class="field-lbl" for="wizLocInput">Localização</label>
-          <input type="text" id="wizLocInput" class="input-ctrl" placeholder="Ex: Cobertura, Piso -1, Sala Técnica..." onkeydown="if(event.key==='Enter'){event.preventDefault(); wizardNext();}" />
-          <div id="locChips" class="chips-wrap"></div>
+          <div class="loc-selected-banner" id="wizLocSelectedBanner">
+            <div class="loc-selected-meta">
+              <div class="loc-selected-kicker">Localização selecionada</div>
+              <div class="loc-selected-text" id="wizLocSelectedText">Escolhe na árvore ou cria em baixo</div>
+            </div>
+          </div>
+
+          <button type="button" class="loc-repeat-btn" id="wizLastLocBtn" onclick="selectLastUsedLocation()">
+            <span id="wizLastLocText"></span>
+            <span>Usar</span>
+          </button>
+
+          <div class="loc-tree-box" id="wizLocTree"></div>
+
+          <div class="loc-new-root-box">
+            <label class="loc-new-root-lbl" for="wizNewRootLocInput">Nova Localização (Piso / Zona Principal)</label>
+            <div class="loc-new-root-row">
+              <input type="text" id="wizNewRootLocInput" placeholder="Ex: Piso 0  ou  Piso 0 > Sala X" onkeydown="if(event.key==='Enter'){event.preventDefault(); submitRootLocation('wiz');}" />
+              <button type="button" onclick="submitRootLocation('wiz')">+ Criar</button>
+            </div>
+            <div class="loc-hint">Dica: toca em <strong>+ Sub</strong> num piso para adicionar salas (ex.: Sala X, Sala Y) ou escreve logo <strong>Piso 0 &gt; Sala X</strong>.</div>
+          </div>
         </div>
 
         <!-- Passo 5: Tipo -->
@@ -949,8 +1365,18 @@
 
         <div class="field-group">
           <label class="field-lbl" for="detLocalizacao">Localização</label>
-          <input type="text" id="detLocalizacao" class="input-ctrl" placeholder="Localização do equipamento" />
-          <div id="detLocChips" class="chips-wrap"></div>
+          <input type="text" id="detLocalizacao" class="input-ctrl" placeholder="Ex: Piso 0 > Sala X" oninput="onDetailLocInput()" />
+          <button type="button" class="det-tree-toggle" id="btnToggleDetTree" onclick="toggleDetailLocTree()">🌳 Escolher / Criar na Árvore</button>
+          <div class="det-tree-wrap" id="detLocTreeWrap">
+            <div class="loc-tree-box" id="detLocTree"></div>
+            <div class="loc-new-root-box">
+              <label class="loc-new-root-lbl" for="detNewRootLocInput">Nova Localização (Piso / Zona Principal)</label>
+              <div class="loc-new-root-row">
+                <input type="text" id="detNewRootLocInput" placeholder="Ex: Piso 1  ou  Piso 1 > Sala Z" onkeydown="if(event.key==='Enter'){event.preventDefault(); submitRootLocation('det');}" />
+                <button type="button" onclick="submitRootLocation('det')">+ Criar</button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="field-group">
@@ -1006,6 +1432,19 @@
   <input type="file" id="hiddenCamInput" accept="image/*" capture="environment" style="display:none" onchange="handleImageSelected(event)" />
   <input type="file" id="hiddenGalInput" accept="image/*" style="display:none" onchange="handleImageSelected(event)" />
 
+  <!-- Modal de confirmação: Exportar PMP e apagar edifício no GitHub -->
+  <div class="confirm-overlay" id="exportConfirmModal" onclick="onExportBackdropClick()">
+    <div class="confirm-card" onclick="event.stopPropagation()">
+      <h3>Confirmar Exportar o edifício?</h3>
+      <p>Ao escolher <strong>Sim</strong>, os equipamentos de <strong id="exportConfirmInst"></strong> são exportados em ficheiro JSON e o edifício é apagado do GitHub.</p>
+      <div class="confirm-status" id="exportConfirmStatus"></div>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-outline" id="btnExportCancel" onclick="closeExportConfirm()">Não</button>
+        <button type="button" class="btn btn-danger" id="btnExportConfirm" onclick="confirmExportAndDelete()">Sim</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal de ampliação de foto -->
   <div class="lightbox" id="lightboxModal" onclick="closeLightbox()">
     <div class="lightbox-top" onclick="event.stopPropagation()">
@@ -1056,22 +1495,24 @@
     let pendingPhotoTarget = null;
     let syncTimer = null;
     let isSyncing = false;
+    let isExporting = false;
+
+    // Estado da árvore de localizações
+    let activeSubForm = { mode: null, parentPath: null }; // mode: 'wiz' | 'det'
+    let treePathRegistry = {};
 
     // ================= LEITURA E NORMALIZAÇÃO DO TOKEN (CLASSIC & FINE-GRAINED) =================
     function cleanRawToken(raw) {
       let s = String(raw || '').trim();
       if (!s) return '';
 
-      // Se o utilizador colar o link completo com #token=... ou ?token=...
       const mParam = s.match(/(?:[#?&](?:token|t)=)([^\s&#]+)/i);
       if (mParam && mParam[1]) {
         s = decodeURIComponent(mParam[1]);
       } else {
-        // Ou se colar diretamente token=ghp_...
         s = s.replace(/^(?:token|t)=/i, '');
       }
 
-      // Remove espaços ou quebras de linha acidentais
       return s.replace(/\s+/g, '');
     }
 
@@ -1093,14 +1534,27 @@
       }
 
       if (found) {
-        localStorage.setItem(STORAGE_KEY_TOKEN, found);
+        ghToken = found;
+        try { localStorage.setItem(STORAGE_KEY_TOKEN, found); } catch (_) {}
         const cleanUrl = window.location.origin + window.location.pathname;
         window.history.replaceState(null, '', cleanUrl);
+      } else {
+        try {
+          ghToken = cleanRawToken(localStorage.getItem(STORAGE_KEY_TOKEN) || '');
+        } catch (_) {}
       }
 
-      ghToken = cleanRawToken(localStorage.getItem(STORAGE_KEY_TOKEN) || '');
       updateTokenPill();
     }
+
+    window.addEventListener('hashchange', () => {
+      extractTokenFromUrl();
+      if (currentInstSlug) {
+        syncWithGitHub(true);
+      } else {
+        loadAvailableInstallationsForLogin();
+      }
+    });
 
     function updateTokenPill() {
       const pill = document.getElementById('tokenStatusPill');
@@ -1118,7 +1572,7 @@
     function promptManualToken() {
       const msg = ghToken
         ? 'GitHub já está ligado neste telemóvel.\nCola o novo Token (ghp_...) para substituir, ou deixa vazio e carrega em OK para remover:'
-        : 'Abre o site pelo link com #token=ghp_... ou cola aqui o teu Token Clássico do GitHub (guardado só neste telemóvel):';
+        : 'Abre o site pelo link com #token=ghp_... ou cola aqui o teu Token do GitHub (guardado só neste telemóvel):';
       const val = prompt(msg, '');
       if (val === null) return;
       const cleaned = cleanRawToken(val);
@@ -1194,6 +1648,321 @@
       });
     }
 
+    // ================= ÁRVORE DE LOCALIZAÇÕES (PERSISTÊNCIA E CONSTRUÇÃO) =================
+    function getLocTreeStorageKey(instSlug) {
+      return `lmsi_pmp_loc_tree_${instSlug || 'default'}`;
+    }
+
+    function getLastLocStorageKey(instSlug) {
+      return `lmsi_pmp_last_loc_${instSlug || 'default'}`;
+    }
+
+    function parseLocPath(raw) {
+      if (Array.isArray(raw)) {
+        return raw.map(p => String(p || '').trim()).filter(Boolean);
+      }
+      return String(raw || '')
+        .split(/\s*(?:>|›|\/)\s*/)
+        .map(p => p.trim())
+        .filter(Boolean);
+    }
+
+    function formatLocPath(parts) {
+      return parseLocPath(parts).join(' > ');
+    }
+
+    function displayLocPath(raw) {
+      return parseLocPath(raw).join(' › ');
+    }
+
+    function getCustomLocationPaths() {
+      if (!currentInstSlug) return [];
+      try {
+        const raw = localStorage.getItem(getLocTreeStorageKey(currentInstSlug));
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr.map(formatLocPath).filter(Boolean) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function addCustomLocationPath(pathStr) {
+      if (!currentInstSlug) return;
+      const parts = parseLocPath(pathStr);
+      if (parts.length === 0) return;
+
+      const list = new Set(getCustomLocationPaths());
+      for (let i = 1; i <= parts.length; i++) {
+        list.add(parts.slice(0, i).join(' > '));
+      }
+      try {
+        localStorage.setItem(getLocTreeStorageKey(currentInstSlug), JSON.stringify([...list]));
+      } catch (_) {}
+    }
+
+    function getLastUsedLocation() {
+      if (!currentInstSlug) return '';
+      try {
+        return formatLocPath(localStorage.getItem(getLastLocStorageKey(currentInstSlug)) || '');
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function setLastUsedLocation(pathStr) {
+      if (!currentInstSlug) return;
+      const norm = formatLocPath(pathStr);
+      if (!norm) return;
+      try {
+        localStorage.setItem(getLastLocStorageKey(currentInstSlug), norm);
+      } catch (_) {}
+    }
+
+    function buildLocationTree() {
+      const root = { name: '', path: [], pathStr: '', directCount: 0, totalCount: 0, children: new Map() };
+
+      function ensurePath(parts, countEquipment) {
+        let cur = root;
+        const acc = [];
+        for (let i = 0; i < parts.length; i++) {
+          const part = parts[i];
+          acc.push(part);
+          const key = part.toLowerCase();
+          if (!cur.children.has(key)) {
+            cur.children.set(key, {
+              name: part,
+              path: [...acc],
+              pathStr: acc.join(' > '),
+              directCount: 0,
+              totalCount: 0,
+              children: new Map()
+            });
+          }
+          cur = cur.children.get(key);
+          if (countEquipment) cur.totalCount++;
+        }
+        if (countEquipment && parts.length > 0) {
+          cur.directCount++;
+        }
+      }
+
+      // 1. Equipamentos registados (inclui os sincronizados do colega)
+      equipamentos.forEach(eq => {
+        const parts = parseLocPath(eq.localizacaoPath && eq.localizacaoPath.length ? eq.localizacaoPath : eq.localizacao);
+        if (parts.length > 0) ensurePath(parts, true);
+      });
+
+      // 2. Nós criados manualmente nesta instalação (mesmo ainda sem equipamentos)
+      getCustomLocationPaths().forEach(p => {
+        const parts = parseLocPath(p);
+        if (parts.length > 0) ensurePath(parts, false);
+      });
+
+      // 3. Localização atualmente selecionada no rascunho
+      if (draft && draft.localizacao) {
+        const parts = parseLocPath(draft.localizacao);
+        if (parts.length > 0) ensurePath(parts, false);
+      }
+
+      return root;
+    }
+
+    function getSelectedLocForMode(mode) {
+      if (mode === 'det') {
+        return formatLocPath(document.getElementById('detLocalizacao').value || '');
+      }
+      return draft ? formatLocPath(draft.localizacao || '') : '';
+    }
+
+    function renderLocationTree(mode) {
+      const containerId = mode === 'det' ? 'detLocTree' : 'wizLocTree';
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      const selectedPath = getSelectedLocForMode(mode);
+      const selectedLower = selectedPath.toLowerCase();
+      const tree = buildLocationTree();
+
+      // Atualiza banner e botão "Repetir última" no Wizard
+      if (mode === 'wiz') {
+        const banner = document.getElementById('wizLocSelectedBanner');
+        const txt = document.getElementById('wizLocSelectedText');
+        if (selectedPath) {
+          banner.classList.add('has-value');
+          txt.textContent = displayLocPath(selectedPath);
+        } else {
+          banner.classList.remove('has-value');
+          txt.textContent = 'Escolhe na árvore ou cria em baixo';
+        }
+
+        const lastLoc = getLastUsedLocation();
+        const repeatBtn = document.getElementById('wizLastLocBtn');
+        if (lastLoc && lastLoc.toLowerCase() !== selectedLower) {
+          document.getElementById('wizLastLocText').textContent = `⚡ Repetir última: ${displayLocPath(lastLoc)}`;
+          repeatBtn.style.display = 'flex';
+        } else {
+          repeatBtn.style.display = 'none';
+        }
+      }
+
+      if (tree.children.size === 0) {
+        container.innerHTML = `
+          <div class="loc-tree-empty">
+            Ainda não existe árvore de localizações neste edifício.<br>
+            Cria o 1.º piso ou zona na caixa em baixo (ex.: <strong>Piso 0</strong> ou <strong>Piso 0 &gt; Sala X</strong>).
+          </div>`;
+        return;
+      }
+
+      let seq = 0;
+      const sortNodes = (map) => [...map.values()].sort((a, b) =>
+        a.name.localeCompare(b.name, 'pt', { numeric: true, sensitivity: 'base' })
+      );
+
+      function renderNodes(nodeMap, depth) {
+        const nodes = sortNodes(nodeMap);
+        return `<div class="${depth === 0 ? 'loc-tree-group' : 'loc-tree-children'}">` + nodes.map(node => {
+          const regKey = `${mode}_${seq++}`;
+          treePathRegistry[regKey] = node.pathStr;
+
+          const isSelected = selectedLower && node.pathStr.toLowerCase() === selectedLower;
+          const icon = depth === 0 ? '🏢' : (depth === 1 ? '🚪' : '📍');
+          const countHtml = node.totalCount > 0
+            ? `<span class="loc-node-count">${node.totalCount}</span>`
+            : '';
+          const checkHtml = isSelected ? `<span class="loc-node-check">✓</span>` : '';
+
+          const isSubOpen = activeSubForm.mode === mode &&
+                            activeSubForm.parentPath &&
+                            activeSubForm.parentPath.toLowerCase() === node.pathStr.toLowerCase();
+
+          const subFormHtml = isSubOpen ? `
+            <div class="loc-inline-form">
+              <input type="text" id="inlineSubLocInput_${mode}" placeholder="Nova sub-zona em ${escapeHtml(node.name)}..." onkeydown="if(event.key==='Enter'){event.preventDefault(); submitSubLocation('${mode}');}" />
+              <button type="button" class="loc-inline-btn save" onclick="submitSubLocation('${mode}')">OK</button>
+              <button type="button" class="loc-inline-btn cancel" onclick="cancelSubLocation('${mode}')">✕</button>
+            </div>` : '';
+
+          const childrenHtml = node.children.size > 0 ? renderNodes(node.children, depth + 1) : '';
+
+          return `
+            <div>
+              <div class="loc-node-row${isSelected ? ' selected' : ''}">
+                <button type="button" class="loc-node-main" onclick="selectTreeNode('${mode}', '${regKey}')">
+                  <span>${icon}</span>
+                  <span class="loc-node-name">${escapeHtml(node.name)}</span>
+                  ${countHtml}
+                  ${checkHtml}
+                </button>
+                <button type="button" class="loc-add-sub-btn" onclick="openSubLocationForm('${mode}', '${regKey}')" title="Adicionar sub-localização dentro de ${escapeHtml(node.name)}">+ Sub</button>
+              </div>
+              ${subFormHtml}
+              ${childrenHtml}
+            </div>`;
+        }).join('') + `</div>`;
+      }
+
+      container.innerHTML = renderNodes(tree.children, 0);
+
+      if (activeSubForm.mode === mode) {
+        const subInp = document.getElementById(`inlineSubLocInput_${mode}`);
+        if (subInp) setTimeout(() => subInp.focus(), 40);
+      }
+    }
+
+    function applyLocationSelection(mode, pathStr) {
+      const norm = formatLocPath(pathStr);
+      if (!norm) return;
+      addCustomLocationPath(norm);
+
+      if (mode === 'det') {
+        document.getElementById('detLocalizacao').value = norm;
+        if (draft) {
+          draft.localizacao = norm;
+          draft.localizacaoPath = parseLocPath(norm);
+        }
+      } else if (draft) {
+        draft.localizacao = norm;
+        draft.localizacaoPath = parseLocPath(norm);
+      }
+
+      renderLocationTree(mode);
+    }
+
+    function selectTreeNode(mode, regKey) {
+      const pathStr = treePathRegistry[regKey];
+      if (!pathStr) return;
+      activeSubForm = { mode: null, parentPath: null };
+      applyLocationSelection(mode, pathStr);
+    }
+
+    function selectLastUsedLocation() {
+      const lastLoc = getLastUsedLocation();
+      if (!lastLoc) return;
+      activeSubForm = { mode: null, parentPath: null };
+      applyLocationSelection('wiz', lastLoc);
+    }
+
+    function openSubLocationForm(mode, regKey) {
+      const parentPath = treePathRegistry[regKey];
+      if (!parentPath) return;
+      activeSubForm = { mode, parentPath };
+      renderLocationTree(mode);
+    }
+
+    function cancelSubLocation(mode) {
+      activeSubForm = { mode: null, parentPath: null };
+      renderLocationTree(mode);
+    }
+
+    function submitSubLocation(mode) {
+      const inp = document.getElementById(`inlineSubLocInput_${mode}`);
+      if (!inp || !activeSubForm.parentPath) return false;
+      const childParts = parseLocPath(inp.value || '');
+      if (childParts.length === 0) {
+        inp.focus();
+        return false;
+      }
+      const fullPath = formatLocPath([...parseLocPath(activeSubForm.parentPath), ...childParts]);
+      activeSubForm = { mode: null, parentPath: null };
+      applyLocationSelection(mode, fullPath);
+      return true;
+    }
+
+    function submitRootLocation(mode) {
+      const inpId = mode === 'det' ? 'detNewRootLocInput' : 'wizNewRootLocInput';
+      const inp = document.getElementById(inpId);
+      if (!inp) return false;
+      const parts = parseLocPath(inp.value || '');
+      if (parts.length === 0) {
+        inp.focus();
+        return false;
+      }
+      const fullPath = formatLocPath(parts);
+      inp.value = '';
+      activeSubForm = { mode: null, parentPath: null };
+      applyLocationSelection(mode, fullPath);
+      return true;
+    }
+
+    function toggleDetailLocTree() {
+      const wrap = document.getElementById('detLocTreeWrap');
+      const isOpen = wrap.classList.toggle('open');
+      document.getElementById('btnToggleDetTree').textContent = isOpen
+        ? '🌳 Ocultar Árvore de Localizações'
+        : '🌳 Escolher / Criar na Árvore';
+      if (isOpen) {
+        activeSubForm = { mode: null, parentPath: null };
+        renderLocationTree('det');
+      }
+    }
+
+    function onDetailLocInput() {
+      if (document.getElementById('detLocTreeWrap').classList.contains('open')) {
+        renderLocationTree('det');
+      }
+    }
+
     // ================= INICIALIZAÇÃO =================
     document.addEventListener('DOMContentLoaded', async () => {
       extractTokenFromUrl();
@@ -1207,10 +1976,10 @@
       await loadAvailableInstallationsForLogin();
 
       window.addEventListener('online', () => {
-        if (currentInstSlug) syncWithGitHub(false);
+        if (currentInstSlug && !isExporting) syncWithGitHub(false);
       });
       window.addEventListener('focus', () => {
-        if (currentInstSlug) syncWithGitHub(false);
+        if (currentInstSlug && !isExporting) syncWithGitHub(false);
       });
     });
 
@@ -1295,6 +2064,8 @@
     }
 
     async function openLogin() {
+      if (isExporting) return;
+      closeExportConfirm();
       stopAutoSync();
       document.getElementById('techSelect').value = currentTech;
       document.getElementById('edificioLoginInput').value = currentEdificio;
@@ -1314,9 +2085,16 @@
         .filter(e => !e.pendingDelete)
         .sort((a, b) => String(b.criadoEm || '').localeCompare(String(a.criadoEm || '')));
       renderHomeList();
+
+      // Atualiza a árvore ao vivo se novos equipamentos chegarem do colega (sem interromper quem estiver a escrever num sub-formulário)
       if (document.getElementById('viewWizard').classList.contains('active')) {
-        if (wizardStep === 4) renderLocationChips('locChips', 'wizLocInput');
+        if (wizardStep === 4 && activeSubForm.mode !== 'wiz') renderLocationTree('wiz');
         if (wizardStep === 5) renderTipoChips();
+      }
+      if (document.getElementById('viewDetail').classList.contains('active') &&
+          document.getElementById('detLocTreeWrap').classList.contains('open') &&
+          activeSubForm.mode !== 'det') {
+        renderLocationTree('det');
       }
     }
 
@@ -1326,7 +2104,6 @@
     }
 
     function ghAuthHeaderValue() {
-      // Classic tokens (ghp_...) usam o esquema padrão "token"; Fine-grained (github_pat_...) usam "Bearer"
       if (ghToken.startsWith('github_pat_')) {
         return `Bearer ${ghToken}`;
       }
@@ -1354,6 +2131,25 @@
     async function ghFetchContents(repoPath) {
       const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${encodeRepoPath(repoPath)}?ref=${encodeURIComponent(GH_BRANCH)}`;
       return fetch(url, { headers: ghHeaders(false), cache: 'no-store' });
+    }
+
+    async function ghListAllFilesRecursive(folderPath) {
+      const collected = [];
+      const res = await ghFetchContents(folderPath);
+      if (res.status === 404) return collected;
+      if (!res.ok) throw new Error(await readGhErrorDetail(res));
+      const entries = await res.json();
+      if (!Array.isArray(entries)) return collected;
+
+      for (const entry of entries) {
+        if (entry.type === 'file') {
+          collected.push({ name: entry.name, path: entry.path, sha: entry.sha });
+        } else if (entry.type === 'dir') {
+          const sub = await ghListAllFilesRecursive(entry.path);
+          collected.push(...sub);
+        }
+      }
+      return collected;
     }
 
     async function ghReadJsonFile(repoPath) {
@@ -1458,11 +2254,20 @@
       return false;
     }
 
+    // ================= ESTADO DO BOTÃO SYNC (VERDE + HORA, SEM TÉCNICOS) =================
+    function setSyncButtonState(state, label, tooltip) {
+      const btn = document.getElementById('btnSync');
+      if (!btn) return;
+      btn.className = 'icon-btn' + (state ? ` sync-${state}` : '');
+      btn.textContent = label;
+      btn.title = tooltip || label;
+    }
+
     // ================= MOTOR DE SINCRONIZAÇÃO (2+ PESSOAS EM SIMULTÂNEO) =================
     function startAutoSync() {
       stopAutoSync();
       if (!ghToken) {
-        setSyncBanner('pending', '🟡 Modo local (abre pelo link com #token=ghp_... para sincronizar no GitHub)');
+        setSyncButtonState('pending', '🔄 Local', 'Modo local (abre pelo link com #token=ghp_... para sincronizar no GitHub)');
         return;
       }
       syncWithGitHub(false);
@@ -1476,13 +2281,8 @@
       }
     }
 
-    function setSyncBanner(cls, text) {
-      const banner = document.getElementById('syncBanner');
-      banner.className = 'sync-banner' + (cls ? ' ' + cls : '');
-      document.getElementById('syncStatusText').textContent = text;
-    }
-
     async function syncWithGitHub(isManual) {
+      if (isExporting) return;
       if (!ghToken) {
         if (isManual) promptManualToken();
         return;
@@ -1492,14 +2292,16 @@
       if (!navigator.onLine) {
         const allLocal = await idbGetByInst(currentInstSlug);
         const pend = allLocal.filter(e => e.pendingSync || e.pendingDelete).length;
-        setSyncBanner('pending', pend > 0
-          ? `🟡 Sem internet · ${pend} equipamento(s) em fila para o GitHub`
-          : '🟡 Sem internet · a guardar localmente');
+        const lbl = pend > 0 ? `⏳ ${pend} pend.` : '⏳ Offline';
+        setSyncButtonState('pending', lbl, pend > 0
+          ? `Sem internet — ${pend} equipamento(s) em fila para o GitHub`
+          : 'Sem internet — a guardar localmente');
+        if (isManual) alert('Sem ligação à internet. Os dados continuam guardados localmente até haver rede.');
         return;
       }
 
       isSyncing = true;
-      if (isManual) setSyncBanner('', '🔄 A sincronizar com GitHub...');
+      if (isManual) setSyncButtonState('busy', '🔄 ...', 'A sincronizar com o GitHub...');
 
       const instFolder = `${GH_FOLDER}/${currentInstSlug}`;
 
@@ -1588,7 +2390,7 @@
               }
             }
 
-            // Remover localmente itens apagados pelo colega no GitHub
+            // Remover localmente itens apagados no GitHub
             for (const [eqId, localItem] of localMap.entries()) {
               if (!localItem.pendingSync && !localItem.pendingDelete && localItem.ghSha && !remoteIds.has(eqId)) {
                 await idbDelete(eqId);
@@ -1604,13 +2406,12 @@
         }
 
         const hora = new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        const techs = new Set(equipamentos.map(e => e.tecnico).filter(Boolean));
-        const techsTxt = techs.size > 1 ? ` · ${techs.size} técnicos` : '';
-        setSyncBanner('synced', `🟢 GitHub sincronizado (${hora})${techsTxt}`);
+        setSyncButtonState('synced', `✓ ${hora}`, `Sincronizado às ${hora}. Carrega para sincronizar novamente.`);
       } catch (err) {
         console.error('Erro GitHub sync:', err);
         const msg = String(err.message || 'Erro de rede');
-        setSyncBanner('error', `🔴 Erro GitHub: ${msg}`);
+        setSyncButtonState('error', '⚠ Erro Sync', `Erro GitHub: ${msg}`);
+        if (isManual) alert(`Erro GitHub: ${msg}`);
       } finally {
         isSyncing = false;
       }
@@ -1622,6 +2423,235 @@
       delete copy.pendingDelete;
       delete copy.ghSha;
       return copy;
+    }
+
+    // ================= EXPORTAR PMP E APAGAR EDIFÍCIO DO GITHUB =================
+    function openExportConfirm() {
+      if (isExporting || !currentInstSlug) return;
+      document.getElementById('exportConfirmInst').textContent = currentEdificio || currentInstSlug;
+      const statusEl = document.getElementById('exportConfirmStatus');
+      statusEl.style.display = 'none';
+      statusEl.textContent = '';
+      document.getElementById('btnExportCancel').disabled = false;
+      document.getElementById('btnExportConfirm').disabled = false;
+      document.getElementById('exportConfirmModal').classList.add('open');
+    }
+
+    function onExportBackdropClick() {
+      if (!isExporting) closeExportConfirm();
+    }
+
+    function closeExportConfirm() {
+      document.getElementById('exportConfirmModal').classList.remove('open');
+    }
+
+    async function confirmExportAndDelete() {
+      if (isExporting || !currentInstSlug) return;
+      isExporting = true;
+
+      const btnCancel = document.getElementById('btnExportCancel');
+      const btnConfirm = document.getElementById('btnExportConfirm');
+      const statusEl = document.getElementById('exportConfirmStatus');
+
+      btnCancel.disabled = true;
+      btnConfirm.disabled = true;
+      statusEl.style.display = 'block';
+      statusEl.textContent = 'A preparar exportação...';
+
+      stopAutoSync();
+      let waited = 0;
+      while (isSyncing && waited < 10000) {
+        await sleep(200);
+        waited += 200;
+      }
+      isSyncing = true;
+
+      const instFolder = `${GH_FOLDER}/${currentInstSlug}`;
+      const edifNome = currentEdificio;
+      const instSlug = currentInstSlug;
+
+      try {
+        const allLocal = await idbGetByInst(instSlug);
+        const pendingDeleteIds = new Set(allLocal.filter(e => e.pendingDelete).map(e => e.id));
+        const localById = new Map(allLocal.map(e => [e.id, e]));
+        const mergedMap = new Map();
+
+        allLocal.forEach(e => {
+          if (!e.pendingDelete) mergedMap.set(e.id, stripLocalFlags(e));
+        });
+
+        let remoteFiles = [];
+        let remoteReadError = '';
+
+        if (ghToken && navigator.onLine) {
+          statusEl.textContent = 'A verificar últimos dados no GitHub...';
+          try {
+            remoteFiles = await ghListAllFilesRecursive(instFolder);
+            for (const f of remoteFiles) {
+              if (!f.name.endsWith('.json') || f.name === '_meta.json') continue;
+              const eqId = f.name.slice(0, -5);
+              if (pendingDeleteIds.has(eqId)) continue;
+              const localItem = localById.get(eqId);
+              if (!localItem || (!localItem.pendingSync && localItem.ghSha !== f.sha)) {
+                const remote = await ghReadJsonFile(f.path);
+                if (remote && remote.data && remote.data.id) {
+                  mergedMap.set(remote.data.id, stripLocalFlags(remote.data));
+                }
+              }
+            }
+          } catch (err) {
+            remoteReadError = String(err.message || 'Erro de rede');
+          }
+        }
+
+        const exportEquips = [...mergedMap.values()].sort((a, b) =>
+          String(b.criadoEm || '').localeCompare(String(a.criadoEm || ''))
+        );
+
+        if (exportEquips.length === 0 && remoteFiles.length === 0) {
+          isSyncing = false;
+          isExporting = false;
+          closeExportConfirm();
+          startAutoSync();
+          alert('Não existem equipamentos registados neste edifício para exportar.');
+          return;
+        }
+
+        if (exportEquips.length > 0) {
+          statusEl.textContent = 'A gerar ficheiro PMP (.json)...';
+          const payload = {
+            tipoExportacao: 'Levantamento_PMP',
+            edificio: edifNome,
+            tecnicoExportacao: currentTech,
+            exportadoEm: new Date().toISOString(),
+            totalEquipamentos: exportEquips.length,
+            equipamentos: exportEquips
+          };
+
+          const jsonStr = JSON.stringify(payload, null, 2);
+          const dataStr = new Date().toISOString().slice(0, 10);
+          const fileName = `Levantamento_PMP_${slugify(edifNome || 'Instalacao')}_${dataStr}.json`;
+
+          const blob = new Blob([jsonStr], { type: 'application/json' });
+          const fileObj = new File([blob], fileName, { type: 'application/json' });
+
+          let exported = false;
+          let userCancelled = false;
+
+          if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+            try {
+              await navigator.share({
+                title: fileName,
+                text: `Levantamento PMP - ${edifNome}`,
+                files: [fileObj]
+              });
+              exported = true;
+            } catch (shareErr) {
+              if (shareErr && shareErr.name === 'AbortError') {
+                userCancelled = true;
+              }
+            }
+          }
+
+          if (userCancelled) {
+            isSyncing = false;
+            isExporting = false;
+            closeExportConfirm();
+            startAutoSync();
+            alert('Exportação cancelada. O edifício não foi apagado do GitHub.');
+            return;
+          }
+
+          if (!exported) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          }
+        }
+
+        if (!ghToken) {
+          isSyncing = false;
+          isExporting = false;
+          closeExportConfirm();
+          startAutoSync();
+          alert('Ficheiro PMP exportado, mas não há token GitHub configurado — o edifício não foi apagado.');
+          return;
+        }
+
+        if (!navigator.onLine) {
+          isSyncing = false;
+          isExporting = false;
+          closeExportConfirm();
+          startAutoSync();
+          alert('Ficheiro PMP exportado localmente, mas sem internet para apagar o edifício no GitHub.');
+          return;
+        }
+
+        if (remoteReadError) {
+          isSyncing = false;
+          isExporting = false;
+          closeExportConfirm();
+          startAutoSync();
+          alert(`Ficheiro PMP exportado com os dados locais, mas não foi possível apagar no GitHub (${remoteReadError}).`);
+          return;
+        }
+
+        for (let i = 0; i < remoteFiles.length; i++) {
+          const f = remoteFiles[i];
+          statusEl.textContent = `A apagar do GitHub (${i + 1}/${remoteFiles.length})...`;
+          await ghDeleteFile(f.path, `PMP: exporta e remove edifício ${edifNome}`, f.sha || '');
+        }
+
+        for (const item of allLocal) {
+          await idbDelete(item.id);
+        }
+
+        try {
+          localStorage.removeItem(getLocTreeStorageKey(instSlug));
+          localStorage.removeItem(getLastLocStorageKey(instSlug));
+          localStorage.removeItem(STORAGE_KEY_EDIF);
+        } catch (_) {}
+
+        draft = null;
+        equipamentos = [];
+        currentEdificio = '';
+        currentInstSlug = '';
+
+        isSyncing = false;
+        isExporting = false;
+        closeExportConfirm();
+
+        document.getElementById('edificioLoginInput').value = '';
+        document.getElementById('homeSearchInput').value = '';
+        renderHomeList();
+        showView('viewHome');
+        document.getElementById('loginOverlay').style.display = 'flex';
+        updateTokenPill();
+        await loadAvailableInstallationsForLogin();
+
+        const msgExtra = remoteFiles.length > 0
+          ? `${remoteFiles.length} ficheiro(s) removido(s) do GitHub.`
+          : 'Não existiam ficheiros deste edifício no GitHub.';
+        alert(`Edifício "${edifNome}" exportado e removido!\n${msgExtra}`);
+      } catch (err) {
+        console.error('Erro ao exportar/apagar edifício:', err);
+        const msg = String(err.message || 'Erro de rede');
+        isSyncing = false;
+        isExporting = false;
+        btnCancel.disabled = false;
+        btnConfirm.disabled = false;
+        statusEl.textContent = '';
+        statusEl.style.display = 'none';
+        closeExportConfirm();
+        setSyncButtonState('error', '⚠ Erro Sync', `Erro GitHub: ${msg}`);
+        startAutoSync();
+        alert(`Erro ao apagar o edifício no GitHub: ${msg}`);
+      }
     }
 
     // ================= NAVEGAÇÃO ENTRE VISTAS =================
@@ -1675,6 +2705,7 @@
         const isPend = eq.pendingSync && ghToken;
         const pendCls = isPend ? ' pending-sync' : '';
         const techBadge = techShort ? `${isPend ? '⏳ ' : ''}${techShort}` : '';
+        const locDisplay = displayLocPath(eq.localizacao) || '—';
 
         return `
           <div class="equip-card${pendCls}" onclick="openEquipmentDetail('${escapeJs(eq.id)}')">
@@ -1686,7 +2717,7 @@
             </div>
             <div class="equip-col">
               <div class="equip-col-lbl">Localização</div>
-              <div class="equip-col-val">${escapeHtml(eq.localizacao || '—')}</div>
+              <div class="equip-col-val">${escapeHtml(locDisplay)}</div>
             </div>
             <div class="equip-col">
               <div class="equip-col-lbl">Tipo</div>
@@ -1700,6 +2731,7 @@
     // ================= FLUXO "NOVO EQUIPAMENTO" (WIZARD) =================
     function startNewEquipmentFlow() {
       isEditingExisting = false;
+      activeSubForm = { mode: null, parentPath: null };
       const techTag = slugify(currentTech).slice(0, 4) || 'tec';
       const rand = Math.random().toString(36).slice(2, 6);
       const nowIso = new Date().toISOString();
@@ -1712,6 +2744,7 @@
         foto2: '',
         foto3: '',
         localizacao: '',
+        localizacaoPath: [],
         tipo: '',
         nome: '',
         marca: '',
@@ -1793,12 +2826,11 @@
       } else if (wizardStep === 4) {
         locArea.style.display = 'block';
         document.getElementById('wizTitle').textContent = 'Localização';
-        document.getElementById('wizDesc').textContent = 'Escreve ou toca numa localização já usada neste levantamento.';
-        const locInput = document.getElementById('wizLocInput');
-        locInput.value = draft.localizacao || '';
-        renderLocationChips('locChips', 'wizLocInput');
+        document.getElementById('wizDesc').textContent = 'Escolhe um piso/sala na árvore ou cria uma nova localização.';
+        document.getElementById('wizNewRootLocInput').value = '';
+        activeSubForm = { mode: null, parentPath: null };
+        renderLocationTree('wiz');
         btnNext.textContent = 'Seguinte: Tipo →';
-        setTimeout(() => locInput.focus(), 60);
       } else if (wizardStep === 5) {
         tipoArea.style.display = 'block';
         document.getElementById('wizTitle').textContent = 'Tipo de Equipamento';
@@ -1810,24 +2842,6 @@
         btnNext.textContent = 'Abrir Ficha →';
         setTimeout(() => tipoInput.focus(), 60);
       }
-    }
-
-    function renderLocationChips(wrapId, targetInputId) {
-      const uniqueLocs = [...new Set(equipamentos.map(e => (e.localizacao || '').trim()).filter(Boolean))].slice(0, 14);
-      const wrap = document.getElementById(wrapId);
-      if (!wrap) return;
-      if (uniqueLocs.length === 0) {
-        wrap.innerHTML = '';
-        return;
-      }
-      wrap.innerHTML = uniqueLocs.map(loc =>
-        `<button type="button" class="chip" onclick="selectLocChip('${targetInputId}', '${escapeJs(loc)}')">📍 ${escapeHtml(loc)}</button>`
-      ).join('');
-    }
-
-    function selectLocChip(inputId, val) {
-      document.getElementById(inputId).value = val;
-      if (draft) draft.localizacao = val;
     }
 
     function getAllKnownTipos() {
@@ -1887,9 +2901,7 @@
     }
 
     function wizardPrev() {
-      if (wizardStep === 4) {
-        draft.localizacao = document.getElementById('wizLocInput').value.trim();
-      } else if (wizardStep === 5) {
+      if (wizardStep === 5) {
         draft.tipo = document.getElementById('wizTipoInput').value.trim();
       }
 
@@ -1907,13 +2919,25 @@
 
     function wizardNext() {
       if (wizardStep === 4) {
-        const loc = document.getElementById('wizLocInput').value.trim();
+        // Se o utilizador escreveu numa caixa mas carregou logo em "Seguinte", aplica automaticamente
+        const subInp = document.getElementById('inlineSubLocInput_wiz');
+        if (subInp && subInp.value.trim()) {
+          submitSubLocation('wiz');
+        } else {
+          const rootInp = document.getElementById('wizNewRootLocInput');
+          if (rootInp && rootInp.value.trim()) {
+            submitRootLocation('wiz');
+          }
+        }
+
+        const loc = formatLocPath(draft.localizacao || '');
         if (!loc) {
-          alert('Escreve a localização do equipamento.');
-          document.getElementById('wizLocInput').focus();
+          alert('Seleciona uma localização na árvore ou cria uma nova em baixo.');
+          document.getElementById('wizNewRootLocInput').focus();
           return;
         }
         draft.localizacao = loc;
+        draft.localizacaoPath = parseLocPath(loc);
       }
 
       if (wizardStep === 5) {
@@ -1953,7 +2977,7 @@
       document.getElementById('btnDeleteEquip').style.display = isEditingExisting ? 'inline-flex' : 'none';
 
       document.getElementById('detNome').value = draft.nome || '';
-      document.getElementById('detLocalizacao').value = draft.localizacao || '';
+      document.getElementById('detLocalizacao').value = formatLocPath(draft.localizacao || '');
       document.getElementById('detTipo').value = draft.tipo || '';
       document.getElementById('detMarca').value = draft.marca || '';
       document.getElementById('detModelo').value = draft.modelo || '';
@@ -1961,7 +2985,11 @@
       document.getElementById('detObs').value = draft.obs || '';
       document.getElementById('detTipoSuggestions').classList.remove('open');
 
-      renderLocationChips('detLocChips', 'detLocalizacao');
+      document.getElementById('detLocTreeWrap').classList.remove('open');
+      document.getElementById('btnToggleDetTree').textContent = '🌳 Escolher / Criar na Árvore';
+      document.getElementById('detNewRootLocInput').value = '';
+      activeSubForm = { mode: null, parentPath: null };
+
       renderDetailPhotos();
       showView('viewDetail');
     }
@@ -1996,7 +3024,9 @@
 
     async function acceptEquipment() {
       const nome = document.getElementById('detNome').value.trim();
-      const localizacao = document.getElementById('detLocalizacao').value.trim();
+      const rawLoc = document.getElementById('detLocalizacao').value.trim();
+      const locParts = parseLocPath(rawLoc);
+      const localizacao = formatLocPath(locParts);
       const tipo = document.getElementById('detTipo').value.trim();
       const marca = document.getElementById('detMarca').value.trim();
       const modelo = document.getElementById('detModelo').value.trim();
@@ -2014,8 +3044,12 @@
         return;
       }
 
+      addCustomLocationPath(localizacao);
+      setLastUsedLocation(localizacao);
+
       draft.nome = nome || gerarNomeAutomatico(tipo);
       draft.localizacao = localizacao;
+      draft.localizacaoPath = locParts;
       draft.tipo = tipo;
       draft.marca = marca;
       draft.modelo = modelo;
@@ -2132,89 +3166,6 @@
     function closeLightbox() {
       document.getElementById('lightboxModal').classList.remove('open');
       document.getElementById('lightboxImg').src = '';
-    }
-
-    // ================= EXPORTAR / IMPORTAR JSON =================
-    async function exportJson() {
-      if (equipamentos.length === 0) {
-        alert('Não existem equipamentos para exportar.');
-        return;
-      }
-
-      const payload = {
-        tipoExportacao: 'Levantamento_PMP',
-        edificio: currentEdificio,
-        tecnicoExportacao: currentTech,
-        exportadoEm: new Date().toISOString(),
-        totalEquipamentos: equipamentos.length,
-        equipamentos: equipamentos.map(stripLocalFlags)
-      };
-
-      const jsonStr = JSON.stringify(payload, null, 2);
-      const dataStr = new Date().toISOString().slice(0, 10);
-      const fileName = `Levantamento_PMP_${slugify(currentEdificio || 'Instalacao')}_${dataStr}.json`;
-
-      const blob = new Blob([jsonStr], { type: 'application/json' });
-      const fileObj = new File([blob], fileName, { type: 'application/json' });
-
-      if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
-        try {
-          await navigator.share({
-            title: fileName,
-            text: `Levantamento PMP - ${currentEdificio}`,
-            files: [fileObj]
-          });
-          return;
-        } catch (_) {}
-      }
-
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    function importJson(event) {
-      const file = event.target.files && event.target.files[0];
-      event.target.value = '';
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          const lista = Array.isArray(parsed) ? parsed : (parsed.equipamentos || []);
-          if (!Array.isArray(lista) || lista.length === 0) {
-            alert('O ficheiro JSON não contém equipamentos válidos.');
-            return;
-          }
-
-          for (const item of lista) {
-            const rec = {
-              ...item,
-              id: item.id || `eq_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-              instSlug: currentInstSlug,
-              edificio: currentEdificio,
-              atualizadoEm: item.atualizadoEm || new Date().toISOString(),
-              ghSha: '',
-              pendingSync: true,
-              pendingDelete: false
-            };
-            await idbPut(rec);
-          }
-
-          await refreshLocalEquipamentos();
-          syncWithGitHub(false);
-          alert(`Importados ${lista.length} equipamento(s) para "${currentEdificio}".`);
-        } catch (e) {
-          alert('Erro ao ler o ficheiro JSON.');
-        }
-      };
-      reader.readAsText(file);
     }
 
     // ================= UTILITÁRIOS UTF-8 / BASE64 =================
